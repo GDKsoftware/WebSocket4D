@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="154" height="154" viewBox="0 0 154 154">
+  <!-- WebSocket4D logo: a W and two opposing arrows (full duplex) with the GDK Software badge.
+       Brand colors: navy #002151, green #65BA13. -->
+  <rect width="154" height="154" rx="28" fill="#002151"/>
+  <rect x="22" y="40" width="110" height="74" rx="12" fill="none" stroke="#f8fafc" stroke-width="7"/>
+  <path d="M33 58h11l6 24 6-22h10l6 22 6-24h11l-11 38h-11l-6-21-6 21h-11z" fill="#f8fafc"/>
+  <path d="M97 56h14v-6l14 10-14 10v-6h-14z" fill="#f8fafc"/>
+  <path d="M125 74h-14v-6l-14 10 14 10v-6h14z" fill="#65BA13"/>
+  <circle cx="115" cy="115" r="26" fill="#002151"/>
+  <circle cx="115" cy="115" r="22" fill="#ffffff"/>
+  <svg x="99" y="99" width="32" height="31" viewBox="0 0 420 414">
+    <rect x="0"   y="30"  width="215" height="160" fill="#002151"/>
+    <rect x="237" y="0"   width="183" height="205" fill="#002151"/>
+    <rect x="25"  y="215" width="172" height="170" fill="#002151"/>
+    <rect x="215" y="228" width="205" height="186" fill="#002151"/>
+    <circle cx="207" cy="207" r="92" fill="#ffffff"/>
+    <circle cx="207" cy="207" r="66" fill="#65BA13"/>
+  </svg>
+</svg>

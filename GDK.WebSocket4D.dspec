@@ -1,0 +1,46 @@
+# DPM package spec file
+min dpm client version: 1.0.0
+metadata:
+  id: GDK.WebSocket4D
+  version: 1.0.0
+  description: 'WebSocket client (RFC 6455) for Delphi on Windows: a reader thread per connection, a lock-free message queue, permessage-deflate and zlib/zstd stream compression, and TLS through Indy with verification against the Windows root store.'
+  authors:
+    - GDK Software
+  projectUrl: https://github.com/GDKsoftware/WebSocket4D
+  repositoryUrl: https://github.com/GDKsoftware/WebSocket4D
+  repositoryCommit: '#HASH#'
+  license: MIT
+  copyright: GDK Software
+  tags:
+    - websocket
+    - rfc6455
+    - client
+    - permessage-deflate
+    - zstd
+    - tls
+  readme: README.md
+targetPlatforms:
+  - compiler from: delphi11.0
+    compiler to: delphi13.0
+    platforms:
+      - win32
+      - win64
+templates:
+  - name: default
+    dependencies:
+      - id: Indy.System
+        version: bundled
+      - id: Indy.Core
+        version: bundled
+      - id: Indy.Protocols
+        version: bundled
+    source:
+      - src: ./Source/Core/*.pas
+      - src: ./Source/Tls/*.pas
+      - src: ./Source/Tls/Indy/*.pas
+      - src: ./Source/Client/*.pas
+      - src: ./packages/WebSocket4D.dpk
+      - src: ./packages/WebSocket4D.dproj
+      - src: ./packages/WebSocket4D.res
+    build:
+      - project: ./packages/WebSocket4D.dproj

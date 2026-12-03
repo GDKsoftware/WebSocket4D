@@ -1,0 +1,26 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <PropertyGroup>
+        <ProjectGuid>{26D538E7-37A7-4D0D-92EE-7FC4579EA936}</ProjectGuid>
+    </PropertyGroup>
+    <ItemGroup>
+        <Projects Include="packages\WebSocket4D.dproj"/>
+        <Projects Include="packages\WebSocket4D.TaurusTLS.dproj"/>
+        <Projects Include="Tests\WebSocket4D.Tests.dproj"/>
+        <Projects Include="Samples\EchoBench\EchoBench.dproj"/>
+        <Projects Include="Samples\DiscordHello\DiscordHello.dproj"/>
+        <Projects Include="Tests\Autobahn\AutobahnClient.dproj"/>
+    </ItemGroup>
+    <ProjectExtensions>
+        <Borland.Personality>Default.Personality.12</Borland.Personality>
+        <Borland.ProjectType/>
+        <BorlandProject>
+            <Default.Personality/>
+        </BorlandProject>
+    </ProjectExtensions>
+    <Target Name="Build">
+        <MSBuild Projects="@(Projects)"/>
+    </Target>
+    <Target Name="Clean">
+        <MSBuild Projects="@(Projects)" Targets="Clean"/>
+    </Target>
+</Project>

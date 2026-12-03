@@ -1,0 +1,155 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+    <PropertyGroup>
+        <ProjectGuid>{0E7AFF8B-916E-4E90-91E4-4ECCCE4F3383}</ProjectGuid>
+        <ProjectVersion>20.3</ProjectVersion>
+        <FrameworkType>None</FrameworkType>
+        <AppType>Console</AppType>
+        <MainSource>WebSocket4D.Tests.dpr</MainSource>
+        <Base>True</Base>
+        <Config Condition="'$(Config)'==''">Debug</Config>
+        <Platform Condition="'$(Platform)'==''">Win64</Platform>
+        <ProjectName Condition="'$(ProjectName)'==''">WebSocket4D.Tests</ProjectName>
+        <TargetedPlatforms>3</TargetedPlatforms>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Base' or '$(Base)'!=''">
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win32' and '$(Base)'=='true') or '$(Base_Win32)'!=''">
+        <Base_Win32>true</Base_Win32>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="('$(Platform)'=='Win64' and '$(Base)'=='true') or '$(Base_Win64)'!=''">
+        <Base_Win64>true</Base_Win64>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Debug' or '$(Cfg_1)'!=''">
+        <Cfg_1>true</Cfg_1>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Config)'=='Release' or '$(Cfg_2)'!=''">
+        <Cfg_2>true</Cfg_2>
+        <CfgParent>Base</CfgParent>
+        <Base>true</Base>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Base)'!=''">
+        <SanitizedProjectName>WebSocket4D_Tests</SanitizedProjectName>
+        <DCC_Namespace>System;Xml;Data;Datasnap;Web;Soap;Winapi;System.Win;$(DCC_Namespace)</DCC_Namespace>
+        <DCC_UnitSearchPath>..\Source\Core;..\Source\Client;..\Source\Tls;..\Source\Tls\Indy;Core;Client;Tls\Indy;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <DCC_ExeOutput>..\bin\$(Platform)\$(Config)</DCC_ExeOutput>
+        <DCC_DcuOutput>..\dcu\$(Platform)\$(Config)\WebSocket4D.Tests</DCC_DcuOutput>
+        <DCC_E>false</DCC_E>
+        <DCC_N>false</DCC_N>
+        <DCC_S>false</DCC_S>
+        <DCC_F>false</DCC_F>
+        <DCC_K>false</DCC_K>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_1)'!=''">
+        <DCC_Define>DEBUG;$(DCC_Define)</DCC_Define>
+        <DCC_DebugDCUs>false</DCC_DebugDCUs>
+        <DCC_Optimize>false</DCC_Optimize>
+        <DCC_GenerateStackFrames>true</DCC_GenerateStackFrames>
+    </PropertyGroup>
+    <PropertyGroup Condition="'$(Cfg_2)'!=''">
+        <DCC_LocalDebugSymbols>false</DCC_LocalDebugSymbols>
+        <DCC_Define>RELEASE;$(DCC_Define)</DCC_Define>
+        <DCC_SymbolReferenceInfo>0</DCC_SymbolReferenceInfo>
+        <DCC_DebugInformation>0</DCC_DebugInformation>
+        <DCC_Optimize>true</DCC_Optimize>
+    </PropertyGroup>
+    <ItemGroup>
+        <DelphiCompile Include="$(MainSource)">
+            <MainSource>MainSource</MainSource>
+        </DelphiCompile>
+        <DCCReference Include="..\Source\Core\WebSocket4D.Types.pas"/>
+        <DCCReference Include="..\Source\Core\WebSocket4D.Exceptions.pas"/>
+        <DCCReference Include="..\Source\Core\WebSocket4D.Utf8.pas"/>
+        <DCCReference Include="..\Source\Core\WebSocket4D.IpAddress.pas"/>
+        <DCCReference Include="..\Source\Core\WebSocket4D.FrameHeader.pas"/>
+        <DCCReference Include="..\Source\Core\WebSocket4D.Mask.pas"/>
+        <DCCReference Include="..\Source\Client\WebSocket4D.Client.MaskKeys.pas"/>
+        <DCCReference Include="..\Source\Core\WebSocket4D.ClosePayload.pas"/>
+        <DCCReference Include="..\Source\Core\WebSocket4D.SpscQueue.Types.pas"/>
+        <DCCReference Include="..\Source\Core\WebSocket4D.SpscQueue.pas"/>
+        <DCCReference Include="..\Source\Client\WebSocket4D.Client.Url.pas"/>
+        <DCCReference Include="..\Source\Client\WebSocket4D.Client.Handshake.Types.pas"/>
+        <DCCReference Include="..\Source\Client\WebSocket4D.Client.Handshake.Deflate.pas"/>
+        <DCCReference Include="..\Source\Client\WebSocket4D.Client.Handshake.pas"/>
+        <DCCReference Include="..\Source\Core\WebSocket4D.OutputBuffer.pas"/>
+        <DCCReference Include="..\Source\Core\WebSocket4D.Inflater.pas"/>
+        <DCCReference Include="..\Source\Core\WebSocket4D.Zstd.Types.pas"/>
+        <DCCReference Include="..\Source\Core\WebSocket4D.Zstd.Loader.pas"/>
+        <DCCReference Include="..\Source\Core\WebSocket4D.Zstd.Inflater.pas"/>
+        <DCCReference Include="..\Source\Core\WebSocket4D.Deflater.Types.pas"/>
+        <DCCReference Include="..\Source\Core\WebSocket4D.Deflater.pas"/>
+        <DCCReference Include="..\Source\Core\WebSocket4D.Reader.Types.pas"/>
+        <DCCReference Include="..\Source\Core\WebSocket4D.Reader.pas"/>
+        <DCCReference Include="..\Source\Core\WebSocket4D.Deadline.pas"/>
+        <DCCReference Include="..\Source\Core\WebSocket4D.Watchdog.pas"/>
+        <DCCReference Include="..\Source\Tls\WebSocket4D.Tls.Types.pas"/>
+        <DCCReference Include="..\Source\Tls\WebSocket4D.Tls.Session.pas"/>
+        <DCCReference Include="..\Source\Tls\WebSocket4D.Tls.Factory.pas"/>
+        <DCCReference Include="..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Access.pas"/>
+        <DCCReference Include="..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Loader.pas"/>
+        <DCCReference Include="..\Source\Tls\Indy\WebSocket4D.Tls.Indy.RootStore.pas"/>
+        <DCCReference Include="..\Source\Tls\Indy\WebSocket4D.Tls.Indy.pas"/>
+        <DCCReference Include="..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Factory.pas"/>
+        <DCCReference Include="..\Source\Client\WebSocket4D.Client.Transport.pas"/>
+        <DCCReference Include="..\Source\Client\WebSocket4D.Client.pas"/>
+        <DCCReference Include="Core\WebSocket4D.FrameHeader.Test.pas"/>
+        <DCCReference Include="Core\WebSocket4D.Mask.Test.pas"/>
+        <DCCReference Include="Core\WebSocket4D.Utf8.Test.pas"/>
+        <DCCReference Include="Core\WebSocket4D.ClosePayload.Test.pas"/>
+        <DCCReference Include="Client\WebSocket4D.Client.Url.Test.pas"/>
+        <DCCReference Include="Client\WebSocket4D.Client.Transport.Test.pas"/>
+        <DCCReference Include="Tls\Indy\WebSocket4D.Tls.Indy.Loader.Test.pas"/>
+        <DCCReference Include="Client\WebSocket4D.Client.Handshake.Test.pas"/>
+        <DCCReference Include="Client\WebSocket4D.Client.Handshake.Deflate.Test.pas"/>
+        <DCCReference Include="Core\WebSocket4D.Inflater.Test.pas"/>
+        <DCCReference Include="Core\WebSocket4D.Zstd.TestFactory.pas"/>
+        <DCCReference Include="Core\WebSocket4D.Zstd.Loader.Test.pas"/>
+        <DCCReference Include="Core\WebSocket4D.Zstd.Inflater.Test.pas"/>
+        <DCCReference Include="Core\WebSocket4D.Deadline.Test.pas"/>
+        <DCCReference Include="Core\WebSocket4D.Watchdog.Test.pas"/>
+        <DCCReference Include="Core\WebSocket4D.SpscQueue.Test.pas"/>
+        <DCCReference Include="Core\WebSocket4D.Reader.Test.pas"/>
+        <DCCReference Include="Core\WebSocket4D.Exceptions.Test.pas"/>
+        <DCCReference Include="Core\WebSocket4D.IpAddress.Test.pas"/>
+        <DCCReference Include="Tls\WebSocket4D.Tls.DelayedFactory.pas"/>
+        <DCCReference Include="Tls\Indy\WebSocket4D.Tls.Indy.TestCertificate.pas"/>
+        <DCCReference Include="Client\WebSocket4D.Client.TestServer.pas"/>
+        <DCCReference Include="Client\WebSocket4D.Client.TrickleServer.pas"/>
+        <DCCReference Include="Client\WebSocket4D.Client.Test.pas"/>
+        <BuildConfiguration Include="Base">
+            <Key>Base</Key>
+        </BuildConfiguration>
+        <BuildConfiguration Include="Debug">
+            <Key>Cfg_1</Key>
+            <CfgParent>Base</CfgParent>
+        </BuildConfiguration>
+        <BuildConfiguration Include="Release">
+            <Key>Cfg_2</Key>
+            <CfgParent>Base</CfgParent>
+        </BuildConfiguration>
+    </ItemGroup>
+    <ProjectExtensions>
+        <Borland.Personality>Delphi.Personality.12</Borland.Personality>
+        <Borland.ProjectType>Application</Borland.ProjectType>
+        <BorlandProject>
+            <Delphi.Personality>
+                <Source>
+                    <Source Name="MainSource">WebSocket4D.Tests.dpr</Source>
+                </Source>
+            </Delphi.Personality>
+            <Platforms>
+                <Platform value="Win32">True</Platform>
+                <Platform value="Win64">True</Platform>
+            </Platforms>
+        </BorlandProject>
+        <ProjectFileVersion>12</ProjectFileVersion>
+    </ProjectExtensions>
+    <Import Project="$(BDS)\Bin\CodeGear.Delphi.Targets" Condition="Exists('$(BDS)\Bin\CodeGear.Delphi.Targets')"/>
+    <Import Project="$(APPDATA)\Embarcadero\$(BDSAPPDATABASEDIR)\$(PRODUCTVERSION)\UserTools.proj" Condition="Exists('$(APPDATA)\Embarcadero\$(BDSAPPDATABASEDIR)\$(PRODUCTVERSION)\UserTools.proj')"/>
+</Project>
