@@ -36,9 +36,9 @@ events, samples, tests), the general style applies.
 - **`on E: Exception` without re-raise at thread entry points and around user callbacks.**
   Reason: an exception escaping a worker thread or a user handler must not kill the connection
   silently; it is reported through `OnError` or turned into a close code.
-- **Cracker classes for TLS handles**: `TTaurusTLSSocketAccess`
-  (`WebSocket4D.Tls.TaurusTLS.Access`), and `TIdSSLSocketAccess` with `TIdSSLContextAccess`
+- **Cracker classes for TLS handles**: `TIdSSLSocketAccess` with `TIdSSLContextAccess`
   (`WebSocket4D.Tls.Indy.Access`; two crackers in one unit, as they open up one library).
-  Reason: TaurusTLS and Indy keep the `PSSL` and `SSL_CTX` handles protected. The TLS sessions
-  need `PSSL` for direct non-blocking `SSL_read`/`SSL_write`, and the Indy backend needs
-  `SSL_CTX` to load the Windows root store. Re-check on every TaurusTLS or Indy upgrade.
+  Reason: Indy keeps the `PSSL` and `SSL_CTX` handles protected. The Indy session needs `PSSL`
+  for direct non-blocking `SSL_read`/`SSL_write`, and `SSL_CTX` to load the Windows root store.
+  Re-check on every Indy upgrade. TaurusTLS exposes `PSSL` through the public
+  `TTaurusTLSSocket.SSL` property, so its backend needs no cracker.

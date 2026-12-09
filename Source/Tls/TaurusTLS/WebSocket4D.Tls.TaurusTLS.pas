@@ -37,8 +37,7 @@ uses
   Winapi.Winsock2,
   IdCTypes,
   TaurusTLSHeaders_ssl,
-  TaurusTLSHeaders_err,
-  WebSocket4D.Tls.TaurusTLS.Access;
+  TaurusTLSHeaders_err;
 
 { TWsTaurusTlsSession }
 
@@ -75,8 +74,8 @@ end;
 
 procedure TWsTaurusTlsSession.PrepareIo;
 begin
-  const SslSocket = TTaurusTLSSocketAccess(FHandler.SSLSocket);
-  FSsl := SslSocket.SslHandle;
+  const SslSocket = FHandler.SSLSocket;
+  FSsl := SslSocket.SSL;
   // Partial writes + moving buffer let the transport release its lock between
   // SSL_write_ex retries (OpenSSL SSL_write man page, SSL_MODE_*).
   SSL_set_mode(FSsl, SSL_MODE_ENABLE_PARTIAL_WRITE or SSL_MODE_ACCEPT_MOVING_WRITE_BUFFER);

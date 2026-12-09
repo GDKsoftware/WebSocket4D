@@ -37,7 +37,6 @@ uses
   WebSocket4D.Tls.Indy.RootStore in '..\..\Source\Tls\Indy\WebSocket4D.Tls.Indy.RootStore.pas',
   WebSocket4D.Tls.Indy in '..\..\Source\Tls\Indy\WebSocket4D.Tls.Indy.pas',
   WebSocket4D.Tls.Indy.Factory in '..\..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Factory.pas',
-  WebSocket4D.Tls.TaurusTLS.Access in '..\..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Access.pas',
   WebSocket4D.Tls.TaurusTLS.Loader in '..\..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Loader.pas',
   WebSocket4D.Tls.TaurusTLS in '..\..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.pas',
   WebSocket4D.Tls.TaurusTLS.Factory in '..\..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Factory.pas',

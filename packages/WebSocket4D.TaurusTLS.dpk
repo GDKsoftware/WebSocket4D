@@ -39,7 +39,6 @@ requires
   WebSocket4D;
 
 contains
-  WebSocket4D.Tls.TaurusTLS.Access in '..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Access.pas',
   WebSocket4D.Tls.TaurusTLS.Loader in '..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Loader.pas',
   WebSocket4D.Tls.TaurusTLS in '..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.pas',
   WebSocket4D.Tls.TaurusTLS.Factory in '..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Factory.pas';

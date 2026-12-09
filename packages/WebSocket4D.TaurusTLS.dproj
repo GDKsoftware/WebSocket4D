@@ -74,7 +74,6 @@
         <DCCReference Include="IndyProtocols.dcp"/>
         <DCCReference Include="TaurusTLS_RT.dcp"/>
         <DCCReference Include="WebSocket4D.dcp"/>
-        <DCCReference Include="..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Access.pas"/>
         <DCCReference Include="..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Loader.pas"/>
         <DCCReference Include="..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.pas"/>
         <DCCReference Include="..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Factory.pas"/>

@@ -97,7 +97,6 @@
         <DCCReference Include="..\..\Source\Tls\Indy\WebSocket4D.Tls.Indy.RootStore.pas"/>
         <DCCReference Include="..\..\Source\Tls\Indy\WebSocket4D.Tls.Indy.pas"/>
         <DCCReference Include="..\..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Factory.pas"/>
-        <DCCReference Include="..\..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Access.pas"/>
         <DCCReference Include="..\..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Loader.pas"/>
         <DCCReference Include="..\..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.pas"/>
         <DCCReference Include="..\..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Factory.pas"/>
