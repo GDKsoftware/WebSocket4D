@@ -6,44 +6,53 @@ out, how to build and test it, and what a pull request needs. For security issue
 
 ## Layout
 
-The folders in `Source/` are layers: `Core` uses only the RTL, `Tls` uses `Core`, the TLS backends
-use both, and `Client` may use all of them. Tests mirror that structure, so test units never end
+The folders in `Source/` are layers: `Core` uses only the RTL, `Socket` uses `Core`, `Tls` and
+`Platform` use `Core` and `Socket`, the TLS backends also use `Tls`, and `Client` may use all of
+them. Tests mirror that structure, so test units never end
 up on a consumer's search path.
 
 ```text
 Source/
   Core/          protocol: frames, masking, UTF-8, close payload, deflate, zstd, reader,
-                 queue (RTL only, no networking; zstd loads libzstd.dll on demand)
+                 queue (RTL only, no networking; zstd loads libzstd on demand)
   Client/        client, transport, client handshake, URL parsing, mask keys
+  Socket/        IWsSocket, IWsSocketFactory, and the Winsock and Linux sockets
+  Platform/      IWsPlatform and its implementations, one unit per platform
   Tls/           TLS abstraction: IWsTlsFactory, IWsTlsSession, TWsTlsOptions
-    Indy/        default backend (ships with Delphi)
-    TaurusTLS/   optional OpenSSL 3 backend
+    Indy/        default backend on Windows (ships with Delphi)
+    TaurusTLS/   OpenSSL 3 backend; the only one on Linux
+  WebSocket4D.Defaults.pas
+                 TWsDefaults: platform and TLS backend for the target; in no package
 Tests/
-  Core/, Client/, Tls/Indy/
-                 DUnitX fixtures, one <Unit>.Test.pas per unit, mirroring Source/;
+  Core/, Client/, Socket/, Tls/, Tls/Indy/
+                 DUnitX fixtures, one <Unit>.Test.pas per unit, mirroring Source/
+                 (WebSocket4D.Client.TlsServer.Test.pas, which needs Indy's TLS server,
+                 is listed for Windows only);
                  WebSocket4D.Tests.dpr is the console runner
   Autobahn/      Autobahn|Testsuite conformance client and its configuration
 Samples/
   EchoBench/     local test server, functional checks and throughput benchmark
   DiscordHello/  live gateway: zlib-stream (-zstd for zstd-stream), Hello, heartbeats, ACKs
-                 (TaurusTLS; -indy for the default backend)
-packages/        runtime packages: WebSocket4D (Core, Tls, Tls/Indy, Client) and
-                 WebSocket4D.TaurusTLS (Tls/TaurusTLS)
+                 (TaurusTLS; -indy for the platform's default backend, Indy on Windows)
+packages/        runtime packages: WebSocket4D (Core, Socket, Platform, Tls, Client, and
+                 Tls/Indy on Windows) and WebSocket4D.TaurusTLS (Tls/TaurusTLS)
 GDK.WebSocket4D.dspec
                  DPM package spec; builds packages/WebSocket4D.dproj
 ```
 
 A new unit in `Source/` also goes into its package: add it to the `contains` clause of the
 `.dpk` and as a `DCCReference` in the `.dproj` (the IDE does both when you add the unit to the
-package). The `.dspec` picks up every `.pas` file in the folders it lists, so it only needs a
+package). A unit for one platform goes inside the `{$IFDEF}` block of that platform in the
+`.dpk` and in the `.dpr` files. `WebSocket4D.Defaults` is the exception: it is in no package. The `.dspec` picks up every `.pas` file in the folders it lists, so it only needs a
 change when you add a folder.
 
-[coding-rules.md](coding-rules.md) has the rules that go with this structure.
+[coding-rules.md](coding-rules.md) has the rules that go with this structure, including where
+code for one platform may go.
 
 ## Build and test
 
-The library is tested with RAD Studio 13 (37.0) only. It builds for Win32 and Win64; the test
-project targets Win64 and needs DUnitX for Win64. If you make it work on 10.3 to 12, say which
+The library is tested with RAD Studio 13 (37.0) only. It builds for Win32, Win64 and Linux64; the
+test project targets Win64 and Linux64 and needs DUnitX for those platforms. If you make it work on 10.3 to 12, say which
 version you built and tested with, and keep RAD Studio 13 working.
 
 The tests load real DLLs, so put these next to `bin\Win64\Release\WebSocket4D.Tests.exe` first.
@@ -69,15 +78,41 @@ The project group starts with the two runtime packages, so `build.bat` needs Tau
 from GetIt, as the DiscordHello sample does. Building a package writes its BPL and DCP to the RAD
 Studio folders under `Public\Documents\Embarcadero\Studio\37.0`, as the IDE does.
 
-Before a pull request that adds or removes units, also build both packages for Win32.
+Before a pull request that adds or removes units, also build both packages for Win32, and the
+`WebSocket4D` package for Linux64 if you have a Linux SDK (see [Linux](#linux)).
 
 The samples end up in `bin\Win64\Release`. `EchoBench.exe` runs the functional checks and the
 benchmark. `DiscordHello.exe 2` waits for two heartbeat ACKs from the live gateway over TaurusTLS,
 which needs TaurusTLS 1.0.11.53 from GetIt and the OpenSSL 3 DLLs next to the executable. Add
-`-indy` to use the Indy backend instead (with the OpenSSL 1.0.2 DLLs), or `-zstd` to use
-zstd-stream instead of zlib-stream (with `libzstd.dll`).
+`-indy` to use the platform's default backend instead, which on Windows is Indy (with the OpenSSL
+1.0.2 DLLs) and on Linux TaurusTLS, or `-zstd` to use zstd-stream instead of zlib-stream (with
+`libzstd.dll`).
 
 Do not commit binaries: DLLs, executables and build output are ignored on purpose.
+
+### Linux
+
+The test project, DiscordHello, EchoBench and AutobahnClient also build for Linux64. Building
+needs the Linux platform of RAD Studio and a Linux 64-bit SDK, which the SDK Manager creates from
+a machine or WSL distribution that runs PAServer. On Linux the tests use the TaurusTLS backend,
+so TaurusTLS's `Source` folder must be on the Linux64 library path. Five tests are left out there:
+the Indy loader tests and the two client tests that need Indy's TLS server, all of which are
+Windows only.
+
+To build the tests, run this from a RAD Studio command prompt in the repository root:
+
+```bat
+msbuild Tests\WebSocket4D.Tests.dproj /t:Build /p:Config=Release /p:Platform=Linux64
+```
+
+The tests need the distribution's OpenSSL 3 and zstd libraries, which Ubuntu installs by default.
+To run them, open the repository folder in WSL or copy the binary to the Linux machine, and run:
+
+```sh
+./bin/Linux64/Release/WebSocket4D.Tests
+```
+
+As on Windows, the DUnitX summary should report no failures and no errors.
 
 ## Autobahn|Testsuite
 

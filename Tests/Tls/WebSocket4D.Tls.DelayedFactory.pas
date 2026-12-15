@@ -4,6 +4,7 @@ interface
 
 uses
   IdTCPClient,
+  WebSocket4D.Socket,
   WebSocket4D.Tls.Types,
   WebSocket4D.Tls.Session,
   WebSocket4D.Tls.Factory;
@@ -26,7 +27,7 @@ type
 
     function CreateSession(const Options: TWsTlsOptions): IWsTlsSession;
     procedure Attach(const Client: TIdTCPClient; const Host: string);
-    procedure PrepareIo;
+    procedure PrepareIo(const Socket: IWsSocket);
     function Read(const Buffer: PByte; const Count: Integer): TWsTlsIo;
     function Write(const Buffer: PByte; const Count: Integer): TWsTlsIo;
 
@@ -68,9 +69,9 @@ begin
   end;
 end;
 
-procedure TWsDelayedTlsFactory.PrepareIo;
+procedure TWsDelayedTlsFactory.PrepareIo(const Socket: IWsSocket);
 begin
-  FSession.PrepareIo;
+  FSession.PrepareIo(Socket);
 end;
 
 function TWsDelayedTlsFactory.Read(const Buffer: PByte; const Count: Integer): TWsTlsIo;

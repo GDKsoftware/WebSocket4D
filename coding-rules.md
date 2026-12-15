@@ -8,13 +8,42 @@ from the rest of the code. The rules apply to all code in this repository;
 
 - **One type with behaviour per unit.** Records that belong to a single class (options,
   slots, results) go into `<Unit>.Types`, for example `WebSocket4D.Tls.Types`.
-- **Folders are layers.** `Source/Core` uses only the RTL; `Source/Tls` uses Core; backends in
-  `Source/Tls/<Backend>` use Core and Tls; `Source/Client` may use all of them. Never add a
+- **Folders are layers.** `Source/Core` uses only the RTL; `Source/Socket` uses Core;
+  `Source/Tls` and `Source/Platform` use Core and Socket; backends in `Source/Tls/<Backend>` use
+  Core, Socket and Tls;
+  `Source/Client` may use all of them, and `WebSocket4D.Defaults` sits on top. Never add a
   `uses` that points the other way.
 - **Exception classes are grouped** in `WebSocket4D.Exceptions`. They are a small hierarchy with
   no behaviour beyond building their message, and callers catch them together.
 - **Test units live in `Tests/<Folder>`, mirroring `Source/<Folder>`.** Consumers add the
   `Source` folders to their search path, and test units must not end up there.
+
+## Platform-specific code
+
+Code that differs per operating system never goes inside a routine. A `{$IFDEF}` in a method body
+makes all platforms share one function: a change for one platform edits code that the others
+compile too, and the branch for the platform you are not building is not even compiled until
+someone builds for it. Platform differences are handled the way the TLS backend is, by injection:
+
+- **One unit per platform, without directives.** Each implementation has its own unit
+  (`WebSocket4D.Platform.Windows`, `WebSocket4D.Platform.Linux`, `WebSocket4D.Socket.Winsock`,
+  `WebSocket4D.Socket.Linux`) and is compiled only for its own platform.
+- **Shared code depends on the interface.** `IWsPlatform` (`WebSocket4D.Platform`) covers
+  sockets, random bytes and shared libraries, and `TWebSocketClient.Create` takes it next to the
+  TLS factory. A shared unit never names a platform unit.
+- **The choice is made only at the top level**: in the `uses` and `contains` clauses of `.dpr`
+  and `.dpk` files, and in `WebSocket4D.Defaults`, whose `uses` clause and type aliases are the
+  only operating system directives in `Source`.
+- **A new operating system dependency becomes a method of `IWsPlatform`**, implemented in every
+  platform unit. Keep calls through the interface out of per-byte and per-message loops: the
+  socket is called once per system call, and `FillRandom` once per 256 mask keys.
+
+Directives that do not choose an operating system can stay where they are declarations, such as
+`{$IFDEF CPU64BITS}` for a constant in `WebSocket4D.Zstd.Types`, and `{$WARN}`.
+
+Choosing between two units of the same name through per-platform search paths or unit aliases
+was considered and not used: a `.dpk` cannot list both files, and every project that uses the
+library would need the same per-platform setting.
 
 ## Allowed only where stated
 

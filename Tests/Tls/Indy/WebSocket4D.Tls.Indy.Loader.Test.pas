@@ -37,6 +37,7 @@ uses
   IdSSLOpenSSL,
   IdSSLOpenSSLHeaders,
   WebSocket4D.Types,
+  WebSocket4D.Defaults,
   WebSocket4D.Exceptions,
   WebSocket4D.Client,
   WebSocket4D.Tls.Indy.Loader;
@@ -88,7 +89,7 @@ end;
 procedure TWsIndyLoaderTests.ClientConnect_LibraryMissing_RaisesAndStaysClosed;
 begin
   PointAtMissingFolder;
-  const Client = TWebSocketClient.Create;
+  const Client = TWsDefaults.CreateClient;
   try
     Assert.WillRaise(
       procedure

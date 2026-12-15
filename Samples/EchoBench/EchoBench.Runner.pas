@@ -63,7 +63,8 @@ type
 implementation
 
 uses
-  System.StrUtils;
+  System.StrUtils,
+  WebSocket4D.Defaults;
 
 const
   PassFormat       = '[PASS] %s';
@@ -163,7 +164,7 @@ end;
 
 procedure TBenchRunner.RunFunctionalChecks;
 begin
-  const Client = TWebSocketClient.Create;
+  const Client = TWsDefaults.CreateClient;
   try
     Client.OnClose :=
       procedure(const Code: Word; const Reason: string; const Clean: Boolean)
@@ -257,7 +258,7 @@ end;
 
 procedure TBenchRunner.CheckServerClose;
 begin
-  const Client = TWebSocketClient.Create;
+  const Client = TWsDefaults.CreateClient;
   const Closed = TEvent.Create(nil, True, False, '');
   try
     var CloseCode: Word := 0;
@@ -287,7 +288,7 @@ end;
 
 procedure TBenchRunner.CheckDeflate;
 begin
-  const Client = TWebSocketClient.Create;
+  const Client = TWsDefaults.CreateClient;
   try
     Client.UsePerMessageDeflate := True;
     Client.Connect(BenchUrl);
@@ -364,7 +365,7 @@ end;
 
 procedure TBenchRunner.RunCase(const BenchCase: TBenchCase);
 begin
-  const Client = TWebSocketClient.Create;
+  const Client = TWsDefaults.CreateClient;
   try
     Client.DispatchMode         := BenchCase.Mode;
     Client.UsePerMessageDeflate := BenchCase.UseDeflate;

@@ -9,7 +9,7 @@
         <Config Condition="'$(Config)'==''">Debug</Config>
         <Platform Condition="'$(Platform)'==''">Win64</Platform>
         <ProjectName Condition="'$(ProjectName)'==''">WebSocket4D.Tests</ProjectName>
-        <TargetedPlatforms>3</TargetedPlatforms>
+        <TargetedPlatforms>131</TargetedPlatforms>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Config)'=='Base' or '$(Base)'!=''">
         <Base>true</Base>
@@ -80,6 +80,7 @@
         <DCCReference Include="..\Source\Core\WebSocket4D.OutputBuffer.pas"/>
         <DCCReference Include="..\Source\Core\WebSocket4D.Inflater.pas"/>
         <DCCReference Include="..\Source\Core\WebSocket4D.Zstd.Types.pas"/>
+        <DCCReference Include="..\Source\Core\WebSocket4D.LibraryLoader.pas"/>
         <DCCReference Include="..\Source\Core\WebSocket4D.Zstd.Loader.pas"/>
         <DCCReference Include="..\Source\Core\WebSocket4D.Zstd.Inflater.pas"/>
         <DCCReference Include="..\Source\Core\WebSocket4D.Deflater.Types.pas"/>
@@ -96,13 +97,22 @@
         <DCCReference Include="..\Source\Tls\Indy\WebSocket4D.Tls.Indy.RootStore.pas"/>
         <DCCReference Include="..\Source\Tls\Indy\WebSocket4D.Tls.Indy.pas"/>
         <DCCReference Include="..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Factory.pas"/>
+        <DCCReference Include="..\Source\Socket\WebSocket4D.Socket.pas"/>
+        <DCCReference Include="..\Source\Socket\WebSocket4D.Socket.Winsock.pas"/>
+        <DCCReference Include="..\Source\Socket\WebSocket4D.Socket.Linux.pas"/>
+        <DCCReference Include="..\Source\Platform\WebSocket4D.Platform.pas"/>
+        <DCCReference Include="..\Source\Platform\WebSocket4D.Platform.Windows.pas"/>
+        <DCCReference Include="..\Source\Platform\WebSocket4D.Platform.Linux.pas"/>
         <DCCReference Include="..\Source\Client\WebSocket4D.Client.Transport.pas"/>
         <DCCReference Include="..\Source\Client\WebSocket4D.Client.pas"/>
+        <DCCReference Include="..\Source\WebSocket4D.Defaults.pas"/>
         <DCCReference Include="Core\WebSocket4D.FrameHeader.Test.pas"/>
         <DCCReference Include="Core\WebSocket4D.Mask.Test.pas"/>
         <DCCReference Include="Core\WebSocket4D.Utf8.Test.pas"/>
         <DCCReference Include="Core\WebSocket4D.ClosePayload.Test.pas"/>
         <DCCReference Include="Client\WebSocket4D.Client.Url.Test.pas"/>
+        <DCCReference Include="Socket\WebSocket4D.Socket.CountingFactory.pas"/>
+        <DCCReference Include="Socket\WebSocket4D.Socket.Test.pas"/>
         <DCCReference Include="Client\WebSocket4D.Client.Transport.Test.pas"/>
         <DCCReference Include="Tls\Indy\WebSocket4D.Tls.Indy.Loader.Test.pas"/>
         <DCCReference Include="Client\WebSocket4D.Client.Handshake.Test.pas"/>
@@ -122,6 +132,7 @@
         <DCCReference Include="Client\WebSocket4D.Client.TestServer.pas"/>
         <DCCReference Include="Client\WebSocket4D.Client.TrickleServer.pas"/>
         <DCCReference Include="Client\WebSocket4D.Client.Test.pas"/>
+        <DCCReference Include="Client\WebSocket4D.Client.TlsServer.Test.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>
@@ -146,6 +157,7 @@
             <Platforms>
                 <Platform value="Win32">True</Platform>
                 <Platform value="Win64">True</Platform>
+                <Platform value="Linux64">True</Platform>
             </Platforms>
         </BorlandProject>
         <ProjectFileVersion>12</ProjectFileVersion>

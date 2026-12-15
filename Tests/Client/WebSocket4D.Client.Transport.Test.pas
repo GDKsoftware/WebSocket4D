@@ -33,6 +33,9 @@ type
 
     [Test]
     procedure Connect_SessionWithoutSslHandler_RaisesBeforeNetwork;
+
+    [Test]
+    procedure Connect_InjectedSocketFactory_WrapsConnection;
   end;
 
 implementation
@@ -44,7 +47,10 @@ uses
   WebSocket4D.Exceptions,
   WebSocket4D.Tls.Factory,
   WebSocket4D.Tls.Types,
-  WebSocket4D.Tls.DelayedFactory;
+  WebSocket4D.Tls.DelayedFactory,
+  WebSocket4D.Socket,
+  WebSocket4D.Defaults,
+  WebSocket4D.Socket.CountingFactory;
 
 const
   LocalHost    = '127.0.0.1';
@@ -59,7 +65,7 @@ const
 
 procedure TWsTransportTests.Setup;
 begin
-  FTransport := TWsTransport.Create;
+  FTransport := TWsTransport.Create(TWsDefaults.Platform);
 end;
 
 procedure TWsTransportTests.TearDown;
@@ -95,6 +101,29 @@ end;
 procedure TWsTransportTests.IdleUntilDisconnected(AContext: TIdContext);
 begin
   AContext.Connection.IOHandler.CheckForDataOnSource(IdleWaitMs);
+end;
+
+procedure TWsTransportTests.Connect_InjectedSocketFactory_WrapsConnection;
+begin
+  const Server = TIdTCPServer.Create(nil);
+  const Counting = TWsCountingSocketFactory.Create;
+  const Factory: IWsSocketFactory = Counting;
+  const Transport = TWsTransport.Create(Factory);
+  try
+    const Binding = Server.Bindings.Add;
+    Binding.IP       := LocalHost;
+    Binding.Port     := AnyPort;
+    Server.OnExecute := IdleUntilDisconnected;
+    Server.Active    := True;
+
+    Transport.Connect(LocalHost, Binding.Port, TimeoutMs, nil);
+    Transport.Disconnect;
+
+    Assert.AreEqual(1, Counting.WrapCount);
+  finally
+    Transport.Free;
+    Server.Free;
+  end;
 end;
 
 procedure TWsTransportTests.Connect_Ipv6Loopback_Connects;

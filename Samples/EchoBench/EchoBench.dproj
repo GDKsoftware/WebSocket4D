@@ -80,6 +80,7 @@
         <DCCReference Include="..\..\Source\Core\WebSocket4D.OutputBuffer.pas"/>
         <DCCReference Include="..\..\Source\Core\WebSocket4D.Inflater.pas"/>
         <DCCReference Include="..\..\Source\Core\WebSocket4D.Zstd.Types.pas"/>
+        <DCCReference Include="..\..\Source\Core\WebSocket4D.LibraryLoader.pas"/>
         <DCCReference Include="..\..\Source\Core\WebSocket4D.Zstd.Loader.pas"/>
         <DCCReference Include="..\..\Source\Core\WebSocket4D.Zstd.Inflater.pas"/>
         <DCCReference Include="..\..\Source\Core\WebSocket4D.Deflater.Types.pas"/>
@@ -96,8 +97,15 @@
         <DCCReference Include="..\..\Source\Tls\Indy\WebSocket4D.Tls.Indy.RootStore.pas"/>
         <DCCReference Include="..\..\Source\Tls\Indy\WebSocket4D.Tls.Indy.pas"/>
         <DCCReference Include="..\..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Factory.pas"/>
+        <DCCReference Include="..\..\Source\Socket\WebSocket4D.Socket.pas"/>
+        <DCCReference Include="..\..\Source\Socket\WebSocket4D.Socket.Winsock.pas"/>
+        <DCCReference Include="..\..\Source\Socket\WebSocket4D.Socket.Linux.pas"/>
+        <DCCReference Include="..\..\Source\Platform\WebSocket4D.Platform.pas"/>
+        <DCCReference Include="..\..\Source\Platform\WebSocket4D.Platform.Windows.pas"/>
+        <DCCReference Include="..\..\Source\Platform\WebSocket4D.Platform.Linux.pas"/>
         <DCCReference Include="..\..\Source\Client\WebSocket4D.Client.Transport.pas"/>
         <DCCReference Include="..\..\Source\Client\WebSocket4D.Client.pas"/>
+        <DCCReference Include="..\..\Source\WebSocket4D.Defaults.pas"/>
         <DCCReference Include="EchoBench.Server.Types.pas"/>
         <DCCReference Include="EchoBench.Server.pas"/>
         <DCCReference Include="EchoBench.Runner.Types.pas"/>

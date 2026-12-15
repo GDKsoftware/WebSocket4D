@@ -21,6 +21,7 @@ uses
   WebSocket4D.OutputBuffer in '..\..\Source\Core\WebSocket4D.OutputBuffer.pas',
   WebSocket4D.Inflater in '..\..\Source\Core\WebSocket4D.Inflater.pas',
   WebSocket4D.Zstd.Types in '..\..\Source\Core\WebSocket4D.Zstd.Types.pas',
+  WebSocket4D.LibraryLoader in '..\..\Source\Core\WebSocket4D.LibraryLoader.pas',
   WebSocket4D.Zstd.Loader in '..\..\Source\Core\WebSocket4D.Zstd.Loader.pas',
   WebSocket4D.Zstd.Inflater in '..\..\Source\Core\WebSocket4D.Zstd.Inflater.pas',
   WebSocket4D.Deflater.Types in '..\..\Source\Core\WebSocket4D.Deflater.Types.pas',
@@ -32,16 +33,27 @@ uses
   WebSocket4D.Tls.Types in '..\..\Source\Tls\WebSocket4D.Tls.Types.pas',
   WebSocket4D.Tls.Session in '..\..\Source\Tls\WebSocket4D.Tls.Session.pas',
   WebSocket4D.Tls.Factory in '..\..\Source\Tls\WebSocket4D.Tls.Factory.pas',
+  WebSocket4D.Socket in '..\..\Source\Socket\WebSocket4D.Socket.pas',
+  WebSocket4D.Platform in '..\..\Source\Platform\WebSocket4D.Platform.pas',
+{$IFDEF MSWINDOWS}
   WebSocket4D.Tls.Indy.Access in '..\..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Access.pas',
   WebSocket4D.Tls.Indy.Loader in '..\..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Loader.pas',
   WebSocket4D.Tls.Indy.RootStore in '..\..\Source\Tls\Indy\WebSocket4D.Tls.Indy.RootStore.pas',
   WebSocket4D.Tls.Indy in '..\..\Source\Tls\Indy\WebSocket4D.Tls.Indy.pas',
   WebSocket4D.Tls.Indy.Factory in '..\..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Factory.pas',
+  WebSocket4D.Socket.Winsock in '..\..\Source\Socket\WebSocket4D.Socket.Winsock.pas',
+  WebSocket4D.Platform.Windows in '..\..\Source\Platform\WebSocket4D.Platform.Windows.pas',
+{$ENDIF}
+{$IFDEF LINUX}
+  WebSocket4D.Socket.Linux in '..\..\Source\Socket\WebSocket4D.Socket.Linux.pas',
+  WebSocket4D.Platform.Linux in '..\..\Source\Platform\WebSocket4D.Platform.Linux.pas',
+{$ENDIF}
   WebSocket4D.Tls.TaurusTLS.Loader in '..\..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Loader.pas',
   WebSocket4D.Tls.TaurusTLS in '..\..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.pas',
   WebSocket4D.Tls.TaurusTLS.Factory in '..\..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Factory.pas',
   WebSocket4D.Client.Transport in '..\..\Source\Client\WebSocket4D.Client.Transport.pas',
   WebSocket4D.Client in '..\..\Source\Client\WebSocket4D.Client.pas',
+  WebSocket4D.Defaults in '..\..\Source\WebSocket4D.Defaults.pas',
   DiscordHello.Scanner in 'DiscordHello.Scanner.pas',
   DiscordHello.Heartbeat in 'DiscordHello.Heartbeat.pas',
   DiscordHello.Runner in 'DiscordHello.Runner.pas';

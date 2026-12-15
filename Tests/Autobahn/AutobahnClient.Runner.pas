@@ -35,6 +35,7 @@ implementation
 
 uses
   System.SysUtils,
+  WebSocket4D.Defaults,
   WebSocket4D.Exceptions;
 
 const
@@ -82,7 +83,7 @@ end;
 
 class function TAutobahnRunner.CreateClient: TWebSocketClient;
 begin
-  Result := TWebSocketClient.Create;
+  Result := TWsDefaults.CreateClient;
   Result.UsePerMessageDeflate := True;
 end;
 

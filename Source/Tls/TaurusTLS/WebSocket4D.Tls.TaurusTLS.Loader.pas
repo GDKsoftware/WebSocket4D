@@ -32,8 +32,8 @@ uses
   WebSocket4D.Exceptions;
 
 const
-  TaurusLibraries   = 'libssl / libcrypto (OpenSSL 3: libssl-3-x64.dll / libcrypto-3-x64.dll; Win32: libssl-3.dll / libcrypto-3.dll)';
-  HintFormat        = 'Put them next to the exe or set their folder with GetOpenSSLLoader.OpenSSLPath (now: %s)';
+  TaurusLibraries   = 'libssl / libcrypto (OpenSSL 3: libssl-3-x64.dll / libcrypto-3-x64.dll on Win64, libssl-3.dll / libcrypto-3.dll on Win32, libssl.so.3 / libcrypto.so.3 on Linux)';
+  HintFormat        = 'On Windows, put them next to the exe; on Linux, install the OpenSSL 3 package of your distribution. Or set their folder with GetOpenSSLLoader.OpenSSLPath (now: %s)';
   DefaultFolder     = 'not set';
   NotFoundReason    = 'they cannot be found';
   UnsupportedFormat = 'unsupported version (%s)';

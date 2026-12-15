@@ -15,11 +15,13 @@ type
     class function EchoOnce(const Client: TWebSocketClient): Boolean; static;
     class function IgnoreMessage: TWsMessageProc; static;
     class procedure AssertTrickleTimesOut(const Payload: TBytes; const Scheme: string); static;
-    class procedure SkipPeerVerification(const Client: TWebSocketClient); static;
 
   public
     [Test]
     procedure Create_NilFactory_RaisesGuard;
+
+    [Test]
+    procedure Create_NilPlatform_RaisesGuard;
 
     [Test]
     procedure Create_Default_IsClosed;
@@ -49,12 +51,6 @@ type
 
     [Test]
     procedure Connect_DeadlinePassesBeforeTcpConnect_RaisesWithoutConnecting;
-
-    [Test]
-    procedure Connect_TlsServer_OpensAndEchoes;
-
-    [Test]
-    procedure Connect_WatchdogFiresAfterUpgradeRead_RaisesHandshakeTimeout;
 
     [Test]
     [TestCase('NoStatus', '1005')]
@@ -108,13 +104,14 @@ uses
   WebSocket4D.Tls.Types,
   WebSocket4D.Tls.Factory,
   WebSocket4D.Tls.DelayedFactory,
-  WebSocket4D.Tls.Indy.Factory,
-  WebSocket4D.Tls.Indy.TestCertificate,
+  WebSocket4D.Platform,
+  WebSocket4D.Defaults,
   WebSocket4D.Client.TestServer,
   WebSocket4D.Client.TrickleServer;
 
 const
   GuardMessage   = 'Create must refuse a nil TLS factory';
+  PlatformGuard  = 'Create must refuse a nil platform';
   RefusedUrl     = 'ws://127.0.0.1:1';
   RefusedMessage = 'A refused connection must surface as EWebSocketTransportError';
   SizeMessage    = 'Connect must refuse a size of zero before touching the network';
@@ -143,10 +140,7 @@ const
   ShortDeadline  = 50;
   SlowCreateMs   = 200;
   NoDelayMs      = 0;
-  TlsDeadlineMs  = 1000;
-  StalledReadMs  = 1500;
   AttachedText   = 'No connection may be attempted once the handshake deadline has passed';
-  NoReadText     = 'The upgrade response must have been read before the deadline for this test to mean anything';
 
 { TWsClientTests }
 
@@ -172,7 +166,7 @@ end;
 class procedure TWsClientTests.AssertTrickleTimesOut(const Payload: TBytes; const Scheme: string);
 begin
   const Server = TWsTrickleServer.Create(Payload, TrickleMs);
-  const Client = TWebSocketClient.Create;
+  const Client = TWsDefaults.CreateClient;
   try
     Client.HandshakeTimeout := DeadlineMs;
     const Url = Server.Url(Scheme);
@@ -198,28 +192,33 @@ begin
   end;
 end;
 
-class procedure TWsClientTests.SkipPeerVerification(const Client: TWebSocketClient);
-begin
-  var Options := Client.TlsOptions;
-  Options.VerifyPeer := False;
-  Client.TlsOptions  := Options;
-end;
-
 procedure TWsClientTests.Create_NilFactory_RaisesGuard;
 begin
   Assert.WillRaise(
     procedure
     begin
       const NoFactory: IWsTlsFactory = nil;
-      TWebSocketClient.Create(NoFactory).Free;
+      TWebSocketClient.Create(NoFactory, TWsDefaults.Platform).Free;
     end,
     EWebSocketError,
     GuardMessage);
 end;
 
+procedure TWsClientTests.Create_NilPlatform_RaisesGuard;
+begin
+  Assert.WillRaise(
+    procedure
+    begin
+      const NoPlatform: IWsPlatform = nil;
+      TWebSocketClient.Create(TWsDefaults.TlsFactory, NoPlatform).Free;
+    end,
+    EWebSocketError,
+    PlatformGuard);
+end;
+
 procedure TWsClientTests.Create_Default_IsClosed;
 begin
-  const Client = TWebSocketClient.Create;
+  const Client = TWsDefaults.CreateClient;
   try
     Assert.AreEqual<TWsState>(TWsState.Closed, Client.State);
   finally
@@ -229,7 +228,7 @@ end;
 
 procedure TWsClientTests.Connect_PortRefused_RaisesTransportErrorAndStaysClosed;
 begin
-  const Client = TWebSocketClient.Create;
+  const Client = TWsDefaults.CreateClient;
   try
     Assert.WillRaise(
       procedure
@@ -247,7 +246,7 @@ end;
 
 procedure TWsClientTests.Connect_MaxMessageSizeZero_RaisesGuard;
 begin
-  const Client = TWebSocketClient.Create;
+  const Client = TWsDefaults.CreateClient;
   try
     Client.MaxMessageSize := 0;
 
@@ -265,7 +264,7 @@ end;
 
 procedure TWsClientTests.Connect_HandshakeTimeoutZero_RaisesGuard;
 begin
-  const Client = TWebSocketClient.Create;
+  const Client = TWsDefaults.CreateClient;
   try
     Client.HandshakeTimeout := 0;
 
@@ -283,7 +282,7 @@ end;
 
 procedure TWsClientTests.Connect_MaxZstdWindowLogOutOfRange_RaisesGuard(const WindowLog: Integer);
 begin
-  const Client = TWebSocketClient.Create;
+  const Client = TWsDefaults.CreateClient;
   try
     Client.MaxZstdWindowLog := WindowLog;
 
@@ -302,7 +301,7 @@ end;
 procedure TWsClientTests.Connect_HandshakeWithinDeadline_Opens;
 begin
   const Server = TWsTestServer.Create;
-  const Client = TWebSocketClient.Create;
+  const Client = TWsDefaults.CreateClient;
   try
     Client.HandshakeTimeout := WaitMs;
 
@@ -332,10 +331,10 @@ end;
 
 procedure TWsClientTests.Connect_DeadlinePassesBeforeTcpConnect_RaisesWithoutConnecting;
 begin
-  const Inner: IWsTlsFactory = TWsIndyTlsFactory.Create;
+  const Inner: IWsTlsFactory = TWsDefaults.TlsFactory;
   const Delayed = TWsDelayedTlsFactory.Create(Inner, SlowCreateMs, NoDelayMs);
   const Factory: IWsTlsFactory = Delayed;
-  const Client = TWebSocketClient.Create(Factory);
+  const Client = TWsDefaults.CreateClient(Factory);
   try
     Client.HandshakeTimeout := ShortDeadline;
     const ExpectedMessage = Format(TimeoutText, [ShortDeadline]);
@@ -354,58 +353,9 @@ begin
   end;
 end;
 
-procedure TWsClientTests.Connect_TlsServer_OpensAndEchoes;
-begin
-  const Certificate = TWsIndyTestCertificate.Create;
-  const Server = TWsTestServer.CreateSecure(Certificate.CertFile, Certificate.KeyFile);
-  const Client = TWebSocketClient.Create;
-  try
-    SkipPeerVerification(Client);
-
-    Client.Connect(Server.Url);
-
-    Assert.IsTrue(Client.IsOpen);
-    Assert.IsTrue(EchoOnce(Client));
-  finally
-    Client.Free;
-    Server.Free;
-    Certificate.Free;
-  end;
-end;
-
-procedure TWsClientTests.Connect_WatchdogFiresAfterUpgradeRead_RaisesHandshakeTimeout;
-begin
-  const Certificate = TWsIndyTestCertificate.Create;
-  const Server = TWsTestServer.CreateSecure(Certificate.CertFile, Certificate.KeyFile);
-  const Inner: IWsTlsFactory = TWsIndyTlsFactory.Create;
-  const Delayed = TWsDelayedTlsFactory.Create(Inner, NoDelayMs, StalledReadMs);
-  const Factory: IWsTlsFactory = Delayed;
-  const Client = TWebSocketClient.Create(Factory);
-  try
-    SkipPeerVerification(Client);
-    Client.HandshakeTimeout := TlsDeadlineMs;
-    const ExpectedMessage = Format(TimeoutText, [TlsDeadlineMs]);
-
-    Assert.WillRaiseWithMessage(
-      procedure
-      begin
-        Client.Connect(Server.Url);
-      end,
-      EWebSocketHandshakeError,
-      ExpectedMessage);
-
-    Assert.IsTrue(Delayed.HasDelayedRead, NoReadText);
-    Assert.AreEqual<TWsState>(TWsState.Closed, Client.State);
-  finally
-    Client.Free;
-    Server.Free;
-    Certificate.Free;
-  end;
-end;
-
 procedure TWsClientTests.Close_CodeNotAllowedOnWire_Raises(const Code: Integer);
 begin
-  const Client = TWebSocketClient.Create;
+  const Client = TWsDefaults.CreateClient;
   try
     Assert.WillRaise(
       procedure
@@ -422,7 +372,7 @@ procedure TWsClientTests.Ping_PayloadOver125Bytes_Raises;
 begin
   var Payload: TBytes;
   SetLength(Payload, OversizedPing);
-  const Client = TWebSocketClient.Create;
+  const Client = TWsDefaults.CreateClient;
   try
     Assert.WillRaiseWithMessage(
       procedure
@@ -438,7 +388,7 @@ end;
 
 procedure TWsClientTests.Connect_CompressionConflictsWithUrl_RaisesBeforeNetwork;
 begin
-  const Client = TWebSocketClient.Create;
+  const Client = TWsDefaults.CreateClient;
   try
     Client.TransportCompression := TWsTransportCompression.ZlibStream;
 
@@ -458,7 +408,7 @@ end;
 
 procedure TWsClientTests.Connect_HeaderWithLineBreak_RaisesBeforeNetwork;
 begin
-  const Client = TWebSocketClient.Create;
+  const Client = TWsDefaults.CreateClient;
   try
     Client.Headers.Add(BrokenHeader);
 
@@ -475,7 +425,7 @@ end;
 
 procedure TWsClientTests.Connect_ProtocolsWithLineBreak_RaisesBeforeNetwork;
 begin
-  const Client = TWebSocketClient.Create;
+  const Client = TWsDefaults.CreateClient;
   try
     Client.Protocols := BrokenProtocol;
 
@@ -493,7 +443,7 @@ end;
 procedure TWsClientTests.Connect_WithProtocols_ReturnsSelectedProtocol;
 begin
   const Server = TWsTestServer.Create;
-  const Client = TWebSocketClient.Create;
+  const Client = TWsDefaults.CreateClient;
   try
     Client.Protocols := OfferedList;
 
@@ -509,7 +459,7 @@ end;
 
 procedure TWsClientTests.Connect_ThreadModeWithoutOnMessage_RaisesBeforeNetwork;
 begin
-  const Client = TWebSocketClient.Create;
+  const Client = TWsDefaults.CreateClient;
   try
     Client.DispatchMode := TWsDispatchMode.Thread;
 
@@ -529,7 +479,7 @@ procedure TWsClientTests.Connect_ThreadModeWithOnMessage_DeliversMessage;
 begin
   const Server = TWsTestServer.Create;
   const Received = TEvent.Create(nil, True, False, '');
-  const Client = TWebSocketClient.Create;
+  const Client = TWsDefaults.CreateClient;
   try
     var ReceivedText := '';
     Client.DispatchMode := TWsDispatchMode.Thread;
@@ -556,7 +506,7 @@ end;
 procedure TWsClientTests.OnReaderMessage_AssignedBeforeConnect_RunsForMessage;
 begin
   const Server = TWsTestServer.Create;
-  const Client = TWebSocketClient.Create;
+  const Client = TWsDefaults.CreateClient;
   try
     var Calls := 0;
     Client.OnReaderMessage :=
@@ -579,7 +529,7 @@ end;
 procedure TWsClientTests.OnReaderMessage_AssignedWhileConnected_Raises;
 begin
   const Server = TWsTestServer.Create;
-  const Client = TWebSocketClient.Create;
+  const Client = TWsDefaults.CreateClient;
   try
     Client.Connect(Server.Url);
 
@@ -599,7 +549,7 @@ end;
 procedure TWsClientTests.OnMessage_AssignedWhileConnected_Raises;
 begin
   const Server = TWsTestServer.Create;
-  const Client = TWebSocketClient.Create;
+  const Client = TWsDefaults.CreateClient;
   try
     Client.DispatchMode := TWsDispatchMode.Thread;
     Client.OnMessage := IgnoreMessage();
@@ -621,7 +571,7 @@ end;
 procedure TWsClientTests.OnReaderMessage_AssignedAfterDisconnect_IsAccepted;
 begin
   const Server = TWsTestServer.Create;
-  const Client = TWebSocketClient.Create;
+  const Client = TWsDefaults.CreateClient;
   try
     Client.Connect(Server.Url);
     Client.Disconnect;

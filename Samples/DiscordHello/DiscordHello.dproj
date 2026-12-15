@@ -9,7 +9,7 @@
         <Config Condition="'$(Config)'==''">Debug</Config>
         <Platform Condition="'$(Platform)'==''">Win64</Platform>
         <ProjectName Condition="'$(ProjectName)'==''">DiscordHello</ProjectName>
-        <TargetedPlatforms>3</TargetedPlatforms>
+        <TargetedPlatforms>131</TargetedPlatforms>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Config)'=='Base' or '$(Base)'!=''">
         <Base>true</Base>
@@ -81,6 +81,7 @@
         <DCCReference Include="..\..\Source\Core\WebSocket4D.OutputBuffer.pas"/>
         <DCCReference Include="..\..\Source\Core\WebSocket4D.Inflater.pas"/>
         <DCCReference Include="..\..\Source\Core\WebSocket4D.Zstd.Types.pas"/>
+        <DCCReference Include="..\..\Source\Core\WebSocket4D.LibraryLoader.pas"/>
         <DCCReference Include="..\..\Source\Core\WebSocket4D.Zstd.Loader.pas"/>
         <DCCReference Include="..\..\Source\Core\WebSocket4D.Zstd.Inflater.pas"/>
         <DCCReference Include="..\..\Source\Core\WebSocket4D.Deflater.Types.pas"/>
@@ -100,8 +101,15 @@
         <DCCReference Include="..\..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Loader.pas"/>
         <DCCReference Include="..\..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.pas"/>
         <DCCReference Include="..\..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Factory.pas"/>
+        <DCCReference Include="..\..\Source\Socket\WebSocket4D.Socket.pas"/>
+        <DCCReference Include="..\..\Source\Socket\WebSocket4D.Socket.Winsock.pas"/>
+        <DCCReference Include="..\..\Source\Socket\WebSocket4D.Socket.Linux.pas"/>
+        <DCCReference Include="..\..\Source\Platform\WebSocket4D.Platform.pas"/>
+        <DCCReference Include="..\..\Source\Platform\WebSocket4D.Platform.Windows.pas"/>
+        <DCCReference Include="..\..\Source\Platform\WebSocket4D.Platform.Linux.pas"/>
         <DCCReference Include="..\..\Source\Client\WebSocket4D.Client.Transport.pas"/>
         <DCCReference Include="..\..\Source\Client\WebSocket4D.Client.pas"/>
+        <DCCReference Include="..\..\Source\WebSocket4D.Defaults.pas"/>
         <DCCReference Include="DiscordHello.Scanner.pas"/>
         <DCCReference Include="DiscordHello.Heartbeat.pas"/>
         <DCCReference Include="DiscordHello.Runner.pas"/>
@@ -129,6 +137,7 @@
             <Platforms>
                 <Platform value="Win32">True</Platform>
                 <Platform value="Win64">True</Platform>
+                <Platform value="Linux64">True</Platform>
             </Platforms>
         </BorlandProject>
         <ProjectFileVersion>12</ProjectFileVersion>

@@ -56,6 +56,8 @@ uses
   WebSocket4D.Types,
   WebSocket4D.Exceptions,
   WebSocket4D.Zstd.Types,
+  WebSocket4D.Zstd.Loader,
+  WebSocket4D.Defaults,
   WebSocket4D.Zstd.TestFactory;
 
 const
@@ -66,6 +68,7 @@ const
 
 procedure TWsZstdInflaterTests.Setup;
 begin
+  TWsZstdLoader.Ensure(TWsDefaults.Platform.Libraries);
   FInflater := TWsZstdInflater.Create(TWsZstdWindowLog.DefaultLimit);
 end;
 

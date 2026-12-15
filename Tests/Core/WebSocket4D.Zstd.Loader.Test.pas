@@ -47,12 +47,14 @@ uses
   System.IOUtils,
   WebSocket4D.Exceptions,
   WebSocket4D.Client,
-  WebSocket4D.Zstd.Loader;
+  WebSocket4D.Zstd.Loader,
+  WebSocket4D.Defaults;
 
 const
   MissingFolderName = 'WebSocket4D.NoZstd';
   DefaultFolder     = '';
-  LibraryName       = 'libzstd.dll';
+  LibraryBaseName   = 'libzstd';
+  LibraryVersion    = 1;
   GuardMessage      = 'The libzstd gate must fail Connect before any network I/O';
 
 { TWsZstdLoaderTests }
@@ -79,7 +81,7 @@ function TWsZstdLoaderTests.EnsureErrorMessage: string;
 begin
   Result := '';
   try
-    TWsZstdLoader.Ensure;
+    TWsZstdLoader.Ensure(TWsDefaults.Platform.Libraries);
   except
     on E: EWebSocketCompressionLibraryError do
       Result := E.Message;
@@ -93,7 +95,7 @@ begin
   Assert.WillRaise(
     procedure
     begin
-      TWsZstdLoader.Ensure;
+      TWsZstdLoader.Ensure(TWsDefaults.Platform.Libraries);
     end,
     EWebSocketCompressionLibraryError);
 end;
@@ -103,6 +105,7 @@ begin
   PointAtMissingFolder;
 
   const Message = EnsureErrorMessage;
+  const LibraryName = TWsDefaults.Platform.Libraries.SharedLibraryName(LibraryBaseName, LibraryVersion);
 
   Assert.Contains(Message, LibraryName);
   Assert.Contains(Message, MissingFolderName);
@@ -113,25 +116,25 @@ begin
   Assert.WillNotRaise(
     procedure
     begin
-      TWsZstdLoader.Ensure;
+      TWsZstdLoader.Ensure(TWsDefaults.Platform.Libraries);
     end);
 end;
 
 procedure TWsZstdLoaderTests.Ensure_CalledTwice_DoesNotRaise;
 begin
-  TWsZstdLoader.Ensure;
+  TWsZstdLoader.Ensure(TWsDefaults.Platform.Libraries);
 
   Assert.WillNotRaise(
     procedure
     begin
-      TWsZstdLoader.Ensure;
+      TWsZstdLoader.Ensure(TWsDefaults.Platform.Libraries);
     end);
 end;
 
 procedure TWsZstdLoaderTests.ClientConnect_LibraryMissing_RaisesBeforeNetworkAndStaysClosed(const Url: string; const Compression: TWsTransportCompression);
 begin
   PointAtMissingFolder;
-  const Client = TWebSocketClient.Create;
+  const Client = TWsDefaults.CreateClient;
   try
     Client.TransportCompression := Compression;
 

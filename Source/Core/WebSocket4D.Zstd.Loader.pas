@@ -5,23 +5,28 @@ interface
 uses
   System.SysUtils,
   System.SyncObjs,
+  WebSocket4D.LibraryLoader,
   WebSocket4D.Zstd.Types;
 
 type
   /// The libzstd gate, the only place that raises EWebSocketCompressionLibraryError. Ensure loads
-  /// libzstd.dll once per process and binds every function the inflater calls, so a missing DLL,
-  /// a missing export or a too-old version fails Connect before any network I/O. The functions
-  /// are read only after Ensure has returned; the lock it takes publishes them to that thread.
+  /// libzstd through the given loader (libzstd.dll on Windows, libzstd.so.1 on Linux) once per
+  /// process and binds every function the inflater calls, so a missing library, a missing export
+  /// or a too-old version fails Connect before any network I/O. The functions are read only after
+  /// Ensure has returned; the lock it takes publishes them to that thread.
   TWsZstdLoader = class
   private const
     MinimumVersion = 10400;
     // zstd.h: version number = major * 100 * 100 + minor * 100 + release.
     MajorScale     = 10000;
     MinorScale     = 100;
+    BaseName       = 'libzstd';
+    MajorVersion   = 1;
 
   private class var
     FLock: TCriticalSection;
     FLibraryFolder: string;
+    FLibraries: IWsLibraryLoader;
     FModule: HMODULE;
     FIsLoaded: Boolean;
     FVersionNumber: TWsZstdVersionNumber;
@@ -40,6 +45,7 @@ type
 
     class procedure LoadModule; static;
     class function LibraryPath: string; static;
+    class function LibraryName: string; static;
     class procedure BindFunctions; static;
     class function BindExport(const ExportName: string): Pointer; static;
     class procedure GuardVersion; static;
@@ -48,11 +54,16 @@ type
     class procedure RaiseLibraryError(const Reason: string); static;
 
   public
-    class procedure Ensure; static;
+    /// Libraries is IWsPlatform.Libraries, for example TWsDefaults.Platform.Libraries.
+    class procedure Ensure(const Libraries: IWsLibraryLoader); static;
+    /// For code that runs after Ensure, such as the inflater: raises instead of calling
+    /// into a library that was never loaded.
+    class procedure GuardLoaded; static;
     /// Only while no zstd connection is open: the inflaters call into the module directly.
     class procedure Unload; static;
 
-    /// Folder that holds libzstd.dll; empty uses the normal DLL search order (next to the exe).
+    /// Folder that holds the library; empty uses the system's search order (on Windows the
+    /// folder of the exe first, on Linux the dynamic linker's paths).
     /// Read on the next load only.
     class property LibraryFolder: string read FLibraryFolder write FLibraryFolder;
 
@@ -69,14 +80,13 @@ type
 implementation
 
 uses
-  Winapi.Windows,
   System.IOUtils,
   WebSocket4D.Exceptions;
 
 const
-  LibraryName            = 'libzstd.dll';
-  LibraryDescription     = 'libzstd.dll (zstd 1.4.0 or later)';
-  HintFormat             = 'Put the official facebook/zstd libzstd.dll, built for the same bitness as the exe, next to the exe or set its folder with TWsZstdLoader.LibraryFolder (now: %s)';
+  DescriptionFormat      = '%s (zstd 1.4.0 or later)';
+  HintFormat             = 'On Windows, put the official facebook/zstd libzstd.dll, built for the same bitness as the exe, next to the exe; on Linux, install the zstd library package of your distribution (libzstd1 on Debian and Ubuntu). Or set the folder that holds %s with TWsZstdLoader.LibraryFolder (now: %s)';
+  NotLoadedMessage       = 'libzstd is not loaded; TWsZstdLoader.Ensure must run first';
   DefaultFolder          = 'not set';
   NotLoadedFormat        = 'it cannot be loaded from "%s" (%s)';
   MissingExportFormat    = 'it has no %s';
@@ -105,13 +115,14 @@ begin
   FLock.Free;
 end;
 
-class procedure TWsZstdLoader.Ensure;
+class procedure TWsZstdLoader.Ensure(const Libraries: IWsLibraryLoader);
 begin
   FLock.Enter;
   try
     if FIsLoaded then
       Exit;
 
+    FLibraries := Libraries;
     LoadModule;
     try
       BindFunctions;
@@ -126,18 +137,33 @@ begin
   end;
 end;
 
+class procedure TWsZstdLoader.GuardLoaded;
+begin
+  FLock.Enter;
+  try
+    if not FIsLoaded then
+      raise EWebSocketError.Create(NotLoadedMessage);
+  finally
+    FLock.Leave;
+  end;
+end;
+
 class procedure TWsZstdLoader.LoadModule;
 begin
   const Path = LibraryPath;
-  FModule := SafeLoadLibrary(Path);
+  var ErrorText: string;
+  FModule := FLibraries.LoadLibrary(Path, ErrorText);
   const IsLoaded = (FModule <> 0);
   if not IsLoaded then
   begin
-    const LastError = GetLastError;
-    const ErrorText = SysErrorMessage(LastError);
     const Reason = Format(NotLoadedFormat, [Path, ErrorText]);
     RaiseLibraryError(Reason);
   end;
+end;
+
+class function TWsZstdLoader.LibraryName: string;
+begin
+  Result := FLibraries.SharedLibraryName(BaseName, MajorVersion);
 end;
 
 class function TWsZstdLoader.LibraryPath: string;
@@ -167,7 +193,7 @@ end;
 
 class function TWsZstdLoader.BindExport(const ExportName: string): Pointer;
 begin
-  Result := GetProcAddress(FModule, PChar(ExportName));
+  Result := FLibraries.GetExport(FModule, ExportName);
   if not Assigned(Result) then
   begin
     const Reason = Format(MissingExportFormat, [ExportName]);
@@ -221,9 +247,10 @@ begin
   const HasModule = (FModule <> 0);
   if HasModule then
   begin
-    FreeLibrary(FModule);
+    FLibraries.FreeLibrary(FModule);
     FModule := 0;
   end;
+  FLibraries := nil;
 end;
 
 class procedure TWsZstdLoader.RaiseLibraryError(const Reason: string);
@@ -233,8 +260,10 @@ begin
   begin
     Folder := DefaultFolder;
   end;
-  const Hint = Format(HintFormat, [Folder]);
-  raise EWebSocketCompressionLibraryError.Create(LibraryDescription, Reason, Hint);
+  const Name        = LibraryName;
+  const Description = Format(DescriptionFormat, [Name]);
+  const Hint        = Format(HintFormat, [Name, Folder]);
+  raise EWebSocketCompressionLibraryError.Create(Description, Reason, Hint);
 end;
 
 end.

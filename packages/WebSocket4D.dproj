@@ -7,7 +7,7 @@
         <Base>True</Base>
         <Config Condition="'$(Config)'==''">Release</Config>
         <Platform Condition="'$(Platform)'==''">Win32</Platform>
-        <TargetedPlatforms>3</TargetedPlatforms>
+        <TargetedPlatforms>131</TargetedPlatforms>
         <AppType>Package</AppType>
         <ProjectName Condition="'$(ProjectName)'==''">WebSocket4D</ProjectName>
     </PropertyGroup>
@@ -84,6 +84,7 @@
         <DCCReference Include="..\Source\Core\WebSocket4D.Deflater.pas"/>
         <DCCReference Include="..\Source\Core\WebSocket4D.Inflater.pas"/>
         <DCCReference Include="..\Source\Core\WebSocket4D.Zstd.Types.pas"/>
+        <DCCReference Include="..\Source\Core\WebSocket4D.LibraryLoader.pas"/>
         <DCCReference Include="..\Source\Core\WebSocket4D.Zstd.Loader.pas"/>
         <DCCReference Include="..\Source\Core\WebSocket4D.Zstd.Inflater.pas"/>
         <DCCReference Include="..\Source\Core\WebSocket4D.SpscQueue.Types.pas"/>
@@ -105,6 +106,12 @@
         <DCCReference Include="..\Source\Client\WebSocket4D.Client.Handshake.Types.pas"/>
         <DCCReference Include="..\Source\Client\WebSocket4D.Client.Handshake.Deflate.pas"/>
         <DCCReference Include="..\Source\Client\WebSocket4D.Client.Handshake.pas"/>
+        <DCCReference Include="..\Source\Socket\WebSocket4D.Socket.pas"/>
+        <DCCReference Include="..\Source\Socket\WebSocket4D.Socket.Winsock.pas"/>
+        <DCCReference Include="..\Source\Socket\WebSocket4D.Socket.Linux.pas"/>
+        <DCCReference Include="..\Source\Platform\WebSocket4D.Platform.pas"/>
+        <DCCReference Include="..\Source\Platform\WebSocket4D.Platform.Windows.pas"/>
+        <DCCReference Include="..\Source\Platform\WebSocket4D.Platform.Linux.pas"/>
         <DCCReference Include="..\Source\Client\WebSocket4D.Client.Transport.pas"/>
         <DCCReference Include="..\Source\Client\WebSocket4D.Client.pas"/>
         <BuildConfiguration Include="Base">
@@ -131,6 +138,7 @@
             <Platforms>
                 <Platform value="Win32">True</Platform>
                 <Platform value="Win64">True</Platform>
+                <Platform value="Linux64">True</Platform>
             </Platforms>
         </BorlandProject>
         <ProjectFileVersion>12</ProjectFileVersion>

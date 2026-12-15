@@ -49,7 +49,7 @@ constructor TWsZstdInflater.Create(const MaxWindowLog: Integer);
 begin
   inherited Create;
   FMaxWindowLog := MaxWindowLog;
-  TWsZstdLoader.Ensure;
+  TWsZstdLoader.GuardLoaded;
   FContext := TWsZstdLoader.CreateDContext();
   if not Assigned(FContext) then
     raise EWebSocketError.Create(NoContextMessage);

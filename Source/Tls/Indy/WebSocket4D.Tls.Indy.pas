@@ -6,6 +6,7 @@ uses
   IdTCPClient,
   IdSSLOpenSSL,
   IdSSLOpenSSLHeaders,
+  WebSocket4D.Socket,
   WebSocket4D.Tls.Types,
   WebSocket4D.Tls.Session;
 
@@ -26,6 +27,7 @@ type
     FIsIpHost: Boolean;
     FHandler: TIdSSLIOHandlerSocketOpenSSL;
     FSsl: PSSL;
+    FSocket: IWsSocket;
 
     procedure ConfigureVerification;
     procedure LoadRootStore(Sender: TIdSSLIOHandlerSocketOpenSSL);
@@ -37,7 +39,7 @@ type
     constructor Create(const Options: TWsTlsOptions);
 
     procedure Attach(const Client: TIdTCPClient; const Host: string);
-    procedure PrepareIo;
+    procedure PrepareIo(const Socket: IWsSocket);
     function Read(const Buffer: PByte; const Count: Integer): TWsTlsIo;
     function Write(const Buffer: PByte; const Count: Integer): TWsTlsIo;
   end;
@@ -124,8 +126,9 @@ begin
   Result := (CheckResult = HostMatch);
 end;
 
-procedure TWsIndyTlsSession.PrepareIo;
+procedure TWsIndyTlsSession.PrepareIo(const Socket: IWsSocket);
 begin
+  FSocket := Socket;
   const SslSocket = TIdSSLSocketAccess(FHandler.SSLSocket);
   FSsl := SslSocket.SslHandle;
   // Partial writes + moving buffer let the transport release its lock between
@@ -163,7 +166,7 @@ begin
   // SSL_ERROR_ZERO_RETURN is a clean close_notify. SSL_ERROR_SYSCALL with no
   // socket error is a TCP FIN without close_notify, which servers commonly send.
   const IsCleanClose = (Result.ErrorCode = SSL_ERROR_ZERO_RETURN);
-  const IsBareFin = ((Result.ErrorCode = SSL_ERROR_SYSCALL) and (WSAGetLastError = 0));
+  const IsBareFin = ((Result.ErrorCode = SSL_ERROR_SYSCALL) and (FSocket.LastError = 0));
   case Result.ErrorCode of
     SSL_ERROR_WANT_READ  : Result.Status := TWsTlsStatus.WantRead;
     SSL_ERROR_WANT_WRITE : Result.Status := TWsTlsStatus.WantWrite;

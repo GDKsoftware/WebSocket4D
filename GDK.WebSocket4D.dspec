@@ -36,6 +36,8 @@ templates:
         version: bundled
     source:
       - src: ./Source/Core/*.pas
+      - src: ./Source/Socket/*.pas
+      - src: ./Source/Platform/*.pas
       - src: ./Source/Tls/*.pas
       - src: ./Source/Tls/Indy/*.pas
       - src: ./Source/Client/*.pas

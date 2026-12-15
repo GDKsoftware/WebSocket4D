@@ -89,6 +89,8 @@ uses
   WebSocket4D.Exceptions,
   WebSocket4D.Reader.Types,
   WebSocket4D.Deflater,
+  WebSocket4D.Zstd.Loader,
+  WebSocket4D.Defaults,
   WebSocket4D.Zstd.TestFactory;
 
 const
@@ -188,6 +190,12 @@ begin
   Options.TransportCompression := Compression;
   Options.MaxZstdWindowLog     := MaxZstdWindowLog;
   Options.Deflate.IsEnabled    := IsDeflate;
+  // The client loads libzstd before it configures the reader; do the same here.
+  const IsZstd = (Compression = TWsTransportCompression.ZstdStream);
+  if IsZstd then
+  begin
+    TWsZstdLoader.Ensure(TWsDefaults.Platform.Libraries);
+  end;
   FReader.Configure(Options);
 end;
 
