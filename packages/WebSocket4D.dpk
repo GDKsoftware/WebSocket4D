@@ -34,7 +34,8 @@ requires
   rtl,
   IndySystem,
   IndyCore,
-  IndyProtocols;
+  IndyProtocols,
+  TaurusTLS_RT;
 
 contains
   WebSocket4D.Exceptions in '..\Source\Core\WebSocket4D.Exceptions.pas',
@@ -63,15 +64,12 @@ contains
   WebSocket4D.Tls.Factory in '..\Source\Tls\WebSocket4D.Tls.Factory.pas',
   WebSocket4D.Socket in '..\Source\Socket\WebSocket4D.Socket.pas',
   WebSocket4D.Platform in '..\Source\Platform\WebSocket4D.Platform.pas',
+  WebSocket4D.Tls.TaurusTLS.Loader in '..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Loader.pas',
+  WebSocket4D.Tls.TaurusTLS in '..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.pas',
+  WebSocket4D.Tls.TaurusTLS.Factory in '..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Factory.pas',
 {$IFDEF MSWINDOWS}
-  WebSocket4D.Tls.Indy.Access in '..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Access.pas',
-  WebSocket4D.Tls.Indy.Loader in '..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Loader.pas',
-  WebSocket4D.Tls.Indy.RootStore in '..\Source\Tls\Indy\WebSocket4D.Tls.Indy.RootStore.pas',
-  WebSocket4D.Tls.Indy in '..\Source\Tls\Indy\WebSocket4D.Tls.Indy.pas',
-  WebSocket4D.Tls.Indy.Factory in '..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Factory.pas',
   WebSocket4D.Socket.Winsock in '..\Source\Socket\WebSocket4D.Socket.Winsock.pas',
   WebSocket4D.Platform.Windows in '..\Source\Platform\WebSocket4D.Platform.Windows.pas',
-  WebSocket4D.Defaults in '..\Source\WebSocket4D.Defaults.pas',
 {$ENDIF}
 {$IFDEF LINUX}
   WebSocket4D.Socket.Linux in '..\Source\Socket\WebSocket4D.Socket.Linux.pas',
@@ -83,6 +81,7 @@ contains
   WebSocket4D.Client.Handshake.Deflate in '..\Source\Client\WebSocket4D.Client.Handshake.Deflate.pas',
   WebSocket4D.Client.Handshake in '..\Source\Client\WebSocket4D.Client.Handshake.pas',
   WebSocket4D.Client.Transport in '..\Source\Client\WebSocket4D.Client.Transport.pas',
-  WebSocket4D.Client in '..\Source\Client\WebSocket4D.Client.pas';
+  WebSocket4D.Client in '..\Source\Client\WebSocket4D.Client.pas',
+  WebSocket4D.Defaults in '..\Source\WebSocket4D.Defaults.pas';
 
 end.

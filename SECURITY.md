@@ -13,8 +13,8 @@ Include what you can of:
 - what an attacker controls (the server, the network path, the URL, a callback) and what they
   can make the client do;
 - the smallest input that shows it, for example the frames or the handshake response as bytes;
-- the WebSocket4D commit or release, the Delphi version, Win32 or Win64, and the TLS backend and
-  OpenSSL version if TLS is involved.
+- the WebSocket4D commit or release, the Delphi version, the platform (Win32, Win64 or Linux64),
+  and the TaurusTLS and OpenSSL versions if TLS is involved.
 
 We will acknowledge the report, keep you informed while we work on a fix, and credit you in the
 release notes if you want. Give us reasonable time to release a fix before you publish details.
@@ -51,22 +51,36 @@ WebSocket4D treats everything it receives from the server as untrusted:
 - Text messages are validated as UTF-8 when `ValidateUtf8` is on (the default); close reasons
   are always validated.
 - Mask keys come from the operating system's random source.
-- For `wss://`, `TlsOptions.VerifyPeer` is on by default on both TLS backends: the certificate
-  chain is checked against the Windows root store, and the certificate must match the host name.
-  The Indy backend also verifies a certificate issued for an IP address when the URL uses one.
+- For `wss://`, `TlsOptions.VerifyPeer` is on by default: the certificate chain is checked
+  against the system's root certificates (the Windows root store, or OpenSSL's default
+  certificate locations on Linux), and the certificate must match the host in the URL.
+- With `TlsOptions.CaFile` set, the chain is checked against the CA certificates in that PEM file
+  and no others: the system's root certificates are left out, so a certificate from a public CA
+  is refused unless that CA is in the file. The host check stays on.
+- The host check compares like with like. A URL with a host name is matched against the DNS
+  entries in the certificate's subject alternative names, and a URL with an IP address against
+  its IP entries; a certificate that only names the host is refused for a URL with the IP
+  address, and a certificate that only names the IP address is refused for a URL with the host
+  name.
+- A `CaFile` that does not exist fails `Connect` before any network I/O; the client never falls
+  back to the system's root certificates.
 
 ## What depends on your application
 
-- **DLLs.** TLS uses OpenSSL and zstd-stream uses `libzstd.dll`; both are loaded at runtime and
-  are not part of this repository. Ship builds from a source you trust, verify them against a
-  published checksum where one exists, and update them when their projects publish security
-  fixes. The Indy backend requires OpenSSL 1.0.2, which no longer receives public security
-  fixes; the TaurusTLS backend works with OpenSSL 3. Neither backend is safe by itself if the
-  OpenSSL build it loads is outdated.
-- **Where DLLs are loaded from.** Put the DLLs next to your executable, or set the backend's
-  library folder (`IdOpenSSLSetLibPath`, `GetOpenSSLLoader.OpenSSLPath`,
-  `TWsZstdLoader.LibraryFolder`) to an absolute path you control. Do not point it at a folder
-  that other users can write to.
+- **Libraries.** TLS uses OpenSSL 3 and zstd-stream uses libzstd; both are loaded at runtime and
+  are not part of this repository. On Windows, ship builds from a source you trust, verify them
+  against a published checksum where one exists, and replace them when their projects publish
+  security fixes; the README names where the OpenSSL builds the tests ran with come from. On
+  Linux, the distribution's packages bring the fixes. A TLS connection is as safe as the OpenSSL
+  build it loads.
+- **Where libraries are loaded from.** On Windows, put the DLLs next to your executable, or set
+  the library folder (`GetOpenSSLLoader.OpenSSLPath` for OpenSSL, `TWsZstdLoader.LibraryFolder`
+  for libzstd) to an absolute path you control. Do not point it at a folder that other users can
+  write to.
+- **The CA file.** Whoever can write `TlsOptions.CaFile` decides which servers the client trusts.
+  Keep it where only an administrator or your installer can change it, and put only CA
+  certificates in it that you would trust for any host name: a CA in the file can issue a
+  certificate for every host the client connects to.
 - **`VerifyPeer := False`** turns off the certificate and host name checks. Use it only for local
   testing.
 - **Limits.** Choose `MaxMessageSize`, `MaxQueueBytes` and `QueueCapacity` for the messages you

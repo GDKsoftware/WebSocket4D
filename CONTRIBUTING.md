@@ -7,7 +7,7 @@ out, how to build and test it, and what a pull request needs. For security issue
 ## Layout
 
 The folders in `Source/` are layers: `Core` uses only the RTL, `Socket` uses `Core`, `Tls` and
-`Platform` use `Core` and `Socket`, the TLS backends also use `Tls`, and `Client` may use all of
+`Platform` use `Core` and `Socket`, the TLS backend also uses `Tls`, and `Client` may use all of
 them. Tests mirror that structure, so test units never end
 up on a consumer's search path.
 
@@ -19,25 +19,21 @@ Source/
   Socket/        IWsSocket, IWsSocketFactory, and the Winsock and Linux sockets
   Platform/      IWsPlatform and its implementations, one unit per platform
   Tls/           TLS abstraction: IWsTlsFactory, IWsTlsSession, TWsTlsOptions
-    Indy/        default backend on Windows (ships with Delphi)
-    TaurusTLS/   OpenSSL 3 backend; the only one on Linux
+    TaurusTLS/   the TLS backend: TaurusTLS with OpenSSL 3
   WebSocket4D.Defaults.pas
-                 TWsDefaults: platform and TLS backend for the target; packaged on Windows only
+                 TWsDefaults: platform and TLS backend for the target
 Tests/
-  Core/, Client/, Socket/, Tls/, Tls/Indy/, Tls/TaurusTLS/
+  Core/, Client/, Socket/, Tls/, Tls/TaurusTLS/
                  DUnitX fixtures, one <Unit>.Test.pas per unit, mirroring Source/
-                 (WebSocket4D.Client.TlsServer.Test.pas, which needs Indy's TLS server,
-                 is listed for Windows only, and
-                 WebSocket4D.Client.TlsServer.Linux.Test.pas and
-                 WebSocket4D.Client.TlsDisconnect.Linux.Test.pas for Linux only);
+                 (WebSocket4D.Client.TlsDisconnect.Linux.Test.pas is listed for Linux only);
                  WebSocket4D.Tests.dpr is the console runner
   Autobahn/      Autobahn|Testsuite conformance client and its configuration
 Samples/
   EchoBench/     local test server, functional checks and throughput benchmark
   DiscordHello/  live gateway: zlib-stream (-zstd for zstd-stream), Hello, heartbeats, ACKs
-                 (TaurusTLS; -indy for the platform's default backend, Indy on Windows)
-packages/        runtime packages: WebSocket4D (Core, Socket, Platform, Tls, Client, and
-                 Tls/Indy and Defaults on Windows) and WebSocket4D.TaurusTLS (Tls/TaurusTLS)
+lib/
+  taurustls/     TaurusTLS as a submodule, pinned at the tag the library is built against
+packages/        the runtime package WebSocket4D: every folder in Source/ and Defaults
 GDK.WebSocket4D.dspec
                  DPM package spec; builds packages/WebSocket4D.dproj
 ```
@@ -45,19 +41,32 @@ GDK.WebSocket4D.dspec
 A new unit in `Source/` also goes into its package: add it to the `contains` clause of the
 `.dpk` and as a `DCCReference` in the `.dproj` (the IDE does both when you add the unit to the
 package). A unit for one platform goes inside the `{$IFDEF}` block of that platform in the
-`.dpk` and in the `.dpr` files. `WebSocket4D.Defaults` compiles for both platforms, but
-in the `.dpk` it goes in the Windows block, because on Linux it needs TaurusTLS. The `.dspec`
-lists that unit by name and picks up every `.pas` file in the folders it lists, so it only needs
-a change when you add a folder or a unit directly in `Source/`.
+`.dpk` and in the `.dpr` files. The `.dspec` lists `WebSocket4D.Defaults` by name and picks up
+every `.pas` file in the folders it lists, so it only needs a change when you add a folder or a
+unit directly in `Source/`.
+
+TaurusTLS comes from the submodule `lib/taurustls`. Every project has `lib\taurustls\Source` on
+its search path, so no project depends on a TaurusTLS installed in the IDE. To move to another
+TaurusTLS release, check out its tag in the submodule, run the tests on every platform, and commit
+the new submodule commit together with the version this page and the README name.
 
 [coding-rules.md](coding-rules.md) has the rules that go with this structure, including where
 code for one platform may go.
 
 ## Build and test
 
-The library is tested with RAD Studio 13 (37.0) only. It builds for Win32, Win64 and Linux64; the
-test project targets Win64 and Linux64 and needs DUnitX for those platforms. If you make it work on 10.3 to 12, say which
-version you built and tested with, and keep RAD Studio 13 working.
+The library is tested with RAD Studio 11.3, 12 and 13 on Win32 and Win64, and with RAD Studio 13
+on Linux64. The test project builds for the same platforms and needs DUnitX for them. A change
+has to keep all three versions working, so stay within what Delphi 11 compiles: no string
+literal over 255 characters, and a named type for an inline variable that is an array. If you
+cannot build with one of the versions, say in the pull request which ones you built and tested
+with.
+
+Fetch the submodules after cloning:
+
+```bat
+git submodule update --init lib/taurustls
+```
 
 The tests load real DLLs, so put these next to `bin\Win64\Release\WebSocket4D.Tests.exe` first.
 Check the SHA-256 of each zip before you unpack it (`certutil -hashfile <zip> SHA256`):
@@ -65,7 +74,12 @@ Check the SHA-256 of each zip before you unpack it (`certutil -hashfile <zip> SH
 | DLLs | Download | SHA-256 of the zip |
 |---|---|---|
 | `libzstd.dll` (folder `dll` in the zip) | `zstd-v1.5.7-win64.zip` from the [zstd v1.5.7 release](https://github.com/facebook/zstd/releases/tag/v1.5.7) | `ACB4E8111511749DC7A3EBEDCA9B04190E37A17AFEB73F55D4425DBF0B90FAD9` |
-| `libeay32.dll`, `ssleay32.dll` (OpenSSL 1.0.2u, for the Indy TLS backend tests) | `openssl-1.0.2u-x64_86-win64.zip` from [IndySockets/OpenSSL-Binaries](https://github.com/IndySockets/OpenSSL-Binaries) | `CF6D525DBD75997C7F8F715B77AD5D7171912603730C03EF56ABA7BF2058314D` |
+| `libssl-3-x64.dll`, `libcrypto-3-x64.dll` (root of the zip) | `openssl-3.5.10-Windows-x64.zip` from the [OpenSSL-Distribution v3.5.10 release](https://github.com/TaurusTLS-Developers/OpenSSL-Distribution/releases/tag/v3.5.10) | `7B52E60601D29CB792A30E7E66C5E0C9EA6DD7BF064930820875F7A0F6B314A7` |
+
+A Win32 build of the tests needs the 32-bit DLLs instead: `libzstd.dll` from
+`zstd-v1.5.7-win32.zip`, and `libssl-3.dll` and `libcrypto-3.dll` from
+`openssl-3.5.10-Windows-x86.zip` (SHA-256
+`7D1347EE4CE9D150066FBA5AF078DD57DEE8785369B577866966C7051F5925AC`).
 
 Then build everything and run the tests from the repository root:
 
@@ -78,19 +92,23 @@ tests. It calls `rsvars.bat` from the default RAD Studio install folder; if your
 elsewhere, change that line locally. The run ends with a DUnitX summary, which should report no
 failures, no errors and no leaks.
 
-The project group starts with the two runtime packages, so `build.bat` needs TaurusTLS 1.0.11.53
-from GetIt, as the DiscordHello sample does. Building a package writes its BPL and DCP to the RAD
-Studio folders under `Public\Documents\Embarcadero\Studio\37.0`, as the IDE does.
+The project group starts with two runtime packages: `TaurusTLS_RT` from the submodule, then
+`WebSocket4D`, which requires it. `build.bat` writes their BPL and DCP files to `bin\packages`,
+so a TaurusTLS package installed in the IDE stays as it is. Built from the IDE, a package goes to
+the RAD Studio folders under `Public\Documents\Embarcadero\Studio\37.0`. The project group is for
+RAD Studio 13; with 11.3 or 12, build `TaurusTLS_RT` from `lib\taurustls\Packages\d11` or `d12`
+and then the other projects one by one.
 
-Before a pull request that adds or removes units, also build both packages for Win32, and the
-`WebSocket4D` package for Linux64 if you have a Linux SDK (see [Linux](#linux)).
+Compiling TaurusTLS from source gives one hint that the library cannot fix, H2445 in
+`TaurusTLSLoader.pas`; it shows up in the test project, the samples and AutobahnClient.
+
+Before a pull request that adds or removes units, also build the `WebSocket4D` package for Win32,
+and for Linux64 if you have a Linux SDK (see [Linux](#linux)).
 
 The samples end up in `bin\Win64\Release`. `EchoBench.exe` runs the functional checks and the
-benchmark. `DiscordHello.exe 2` waits for two heartbeat ACKs from the live gateway over TaurusTLS,
-which needs TaurusTLS 1.0.11.53 from GetIt and the OpenSSL 3 DLLs next to the executable. Add
-`-indy` to use the platform's default backend instead, which on Windows is Indy (with the OpenSSL
-1.0.2 DLLs) and on Linux TaurusTLS, or `-zstd` to use zstd-stream instead of zlib-stream (with
-`libzstd.dll`).
+benchmark. `DiscordHello.exe 2` waits for two heartbeat ACKs from the live gateway, which needs
+the OpenSSL 3 DLLs next to the executable. Add `-zstd` to use zstd-stream instead of zlib-stream
+(with `libzstd.dll`).
 
 Do not commit binaries: DLLs, executables and build output are ignored on purpose.
 
@@ -98,10 +116,8 @@ Do not commit binaries: DLLs, executables and build output are ignored on purpos
 
 The test project, DiscordHello, EchoBench and AutobahnClient also build for Linux64. Building
 needs the Linux platform of RAD Studio and a Linux 64-bit SDK, which the SDK Manager creates from
-a machine or WSL distribution that runs PAServer. On Linux the tests use the TaurusTLS backend,
-so TaurusTLS's `Source` folder must be on the Linux64 library path. Seven tests are left out there:
-the Indy loader tests and the four client tests that need Indy's TLS server, all of which are
-Windows only. Five tests whose server serves TLS through TaurusTLS run on Linux only.
+a machine or WSL distribution that runs PAServer. Three tests run on Linux only: they check that
+a TLS disconnect does not raise `SIGPIPE`, a signal Windows does not have.
 
 To build the tests, run this from a RAD Studio command prompt in the repository root:
 
@@ -122,7 +138,8 @@ As on Windows, the DUnitX summary should report no failures and no errors.
 
 Changes to frame parsing, the handshake, the close handshake or compression should also pass the
 Autobahn|Testsuite, the standard WebSocket conformance suite. It is a submodule in
-`Tests/Autobahn/autobahn-testsuite`, so run `git submodule update --init` after cloning. The suite
+`Tests/Autobahn/autobahn-testsuite`, so run `git submodule update --init` after cloning, which
+fetches it together with TaurusTLS. The suite
 needs Python 2, so it runs in Docker.
 
 Start the test server:
@@ -154,7 +171,8 @@ Open pull requests against `main`. Keep a pull request to one change, because a 
 review apart. Describe what changed, why, and how you tested it, and for a bug fix include the
 case that failed before.
 
-Before you open it, check that `build.bat` succeeds with **no hints and no warnings**, that all
+Before you open it, check that `build.bat` succeeds with **no hints and no warnings** in the
+library's own units, that all
 tests pass without leaks, and that new behaviour has tests; a fixed bug needs a test that failed
 before the fix. If you changed frame parsing, the handshake, the close handshake or compression,
 mention the Autobahn result. Finally, check that the README and `docs/ARCHITECTURE.md` still

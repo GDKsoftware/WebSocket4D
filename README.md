@@ -3,12 +3,12 @@
 <img src="logo.png" align="right" width="128" alt="WebSocket4D logo"/>
 
 WebSocket4D is a WebSocket client (RFC 6455) for Delphi on Windows and Linux, tested with RAD
-Studio 13.
+Studio 11.3, 12 and 13.
 The repository is laid out for a server as well, but so far it contains only the client: the
 protocol code in `Source/Core` has no client or network dependencies, so a server can reuse it
 later.
 
-[![License](https://img.shields.io/badge/license-MIT-65BA13)](LICENSE) [![Release](https://img.shields.io/github/v/release/GDKsoftware/WebSocket4D?color=002151)](https://github.com/GDKsoftware/WebSocket4D/releases) ![Delphi](https://img.shields.io/badge/Delphi-13-red)
+[![License](https://img.shields.io/badge/license-MIT-65BA13)](LICENSE) [![Release](https://img.shields.io/github/v/release/GDKsoftware/WebSocket4D?color=002151)](https://github.com/GDKsoftware/WebSocket4D/releases) ![Delphi](https://img.shields.io/badge/Delphi-11.3%20%7C%2012%20%7C%2013-red)
 
 Each connection has its own reader thread. It parses frames straight from the socket buffer into
 the reusable slots of a lock-free single-producer/single-consumer queue, so in steady state
@@ -20,65 +20,72 @@ Sending is safe from any thread.
 
 The client supports per-message compression (RFC 7692) and the whole-connection zlib and zstd
 streams that Discord's gateway uses. Its constructor takes two objects: a TLS factory and a
-platform. The TLS factory creates the TLS session of each `wss://` connection. One factory uses
-Indy's OpenSSL handler, which ships with Delphi and works on Windows only; a second, in
-`Source\Tls\TaurusTLS`, uses TaurusTLS with OpenSSL 3 on Windows and Linux. With either one, the
-certificate and host name are verified against the system's root certificates by default, and
-after the handshake the client reads and writes OpenSSL directly instead of through Indy's
-buffers. The platform supplies what the client needs from the operating system: the socket calls,
-random bytes for mask keys, and loading libzstd. `TWsDefaults.CreateClient` picks both for the
-platform you compile for.
+platform. The TLS factory creates the TLS session of each `wss://` connection. The factory that
+comes with the library, in `Source\Tls\TaurusTLS`, uses
+[TaurusTLS](https://github.com/TaurusTLS-Developers/TaurusTLS) with OpenSSL 3 on Windows and
+Linux. The certificate and host name are verified against the system's root certificates by
+default, or against your own CA file, and after the handshake the client reads and writes OpenSSL
+directly, without Indy's buffers in between. The platform supplies what the client needs from the
+operating system: the socket calls, random bytes for mask keys, and loading libzstd.
+`TWsDefaults.CreateClient` picks both for the platform you compile for.
 
 ## Requirements
 
 WebSocket4D runs on Windows, as Win64 or Win32, and on Linux, as Linux64. It is built and tested
-with RAD Studio 13 (37.0) only. Earlier versions are untested; because the code uses inline
-variables and constants, 10.3 Rio is the oldest version it can work with at all, and pull requests
-that make it build and pass the tests on 10.3 to 12 are welcome.
+with RAD Studio 11.3, 12 and 13: the unit tests pass on Win32 and Win64 with each of them, and on
+Linux64 with RAD Studio 13. 10.3 and 10.4 may work but are not tested; because the code uses
+inline variables and constants, 10.3 Rio is the oldest version it can work with at all.
 
-On Linux, as of December 2026, the unit tests and a live connection were run on Ubuntu 26.04
-under WSL (glibc 2.43,
-OpenSSL 3.5.5, zstd 1.5.7); other distributions are untested. The client draws its mask keys from
-`getentropy`, so it needs glibc 2.25 or later. TLS on Linux uses the TaurusTLS backend, because
-the Indy backend is Windows only. The Linux64 build is slower than the Win64 build of the same
-code; [Benchmarks](#benchmarks) has the numbers and the reason.
+The library needs two things that do not ship with Delphi:
 
-Plain `ws://` connections need nothing else. For `wss://` you need the OpenSSL libraries of the
-TLS backend you use (see [TLS](#tls)), and for `compress=zstd-stream` you need libzstd (see
-[Compression](#compression)).
+- [TaurusTLS](https://github.com/TaurusTLS-Developers/TaurusTLS) 1.1, which the TLS backend and
+  `WebSocket4D.Defaults` compile against. The repository carries it as the submodule
+  `lib/taurustls`, pinned at tag `1.1.0.61`.
+- For `wss://`, the OpenSSL 3 libraries at runtime (see [TLS](#tls)); for `compress=zstd-stream`,
+  libzstd (see [Compression](#compression)). Plain `ws://` connections load neither.
+
+On Linux, as of December 2026, the unit tests were run on Ubuntu 24.04 (OpenSSL 3.0) and, with a
+live connection, on Ubuntu 26.04 under WSL (glibc 2.43, OpenSSL 3.5.5, zstd 1.5.7); other
+distributions are untested. The client draws its mask keys from `getentropy`, so it needs glibc
+2.25 or later. The Linux64 build is slower than the Win64 build of the same code;
+[Benchmarks](#benchmarks) has the numbers and the reason.
 
 ## Installation
 
 You can use the library from source, as runtime packages, or through
 [DPM](https://docs.delphi.dev/), the Delphi package manager.
 
+Clone with the submodule, or fetch it afterwards:
+
+```bat
+git clone --recurse-submodules https://github.com/GDKsoftware/WebSocket4D.git
+git submodule update --init lib/taurustls
+```
+
 From source, add these folders to your project's search path:
 
 ```text
-Source;Source\Core;Source\Client;Source\Socket;Source\Platform;Source\Tls;Source\Tls\Indy
+Source;Source\Core;Source\Client;Source\Socket;Source\Platform;Source\Tls;Source\Tls\TaurusTLS;lib\taurustls\Source
 ```
 
-`Source\Core` needs only the RTL. Some units compile for one platform only: those in
-`Source\Tls\Indy`, `WebSocket4D.Socket.Winsock` and `WebSocket4D.Platform.Windows` for Windows,
-and `WebSocket4D.Socket.Linux` and `WebSocket4D.Platform.Linux` for Linux. The compiler compiles
-only the units your code uses, so the folders above work for both. For the TaurusTLS backend,
-also add `Source\Tls\TaurusTLS` (see [TLS](#tls)); on Linux you need it for `WebSocket4D.Defaults`.
+`Source\Core` needs only the RTL. Some units compile for one platform only:
+`WebSocket4D.Socket.Winsock` and `WebSocket4D.Platform.Windows` for Windows, and
+`WebSocket4D.Socket.Linux` and `WebSocket4D.Platform.Linux` for Linux. The compiler compiles only
+the units your code uses, so the folders above work for both. If a TaurusTLS from GetIt or another
+copy is on the IDE's library path as well, make sure the project's search path comes first: the
+backend needs TaurusTLS 1.1.
 
-The `packages` folder has two runtime packages. `WebSocket4D` builds for Win32, Win64 and Linux64
-and contains the platform units of the target, and on Windows also the Indy backend and
-`WebSocket4D.Defaults`. `WebSocket4D.TaurusTLS` builds for Win32 and Win64, so on Linux you add the
-TaurusTLS backend from source instead. `WebSocket4D.Defaults` is not in the Linux64 package,
-because there it uses TaurusTLS; to use it on Linux, add the `Source` folder to your search path.
-There are no design-time packages, because the library has no components.
+The `packages` folder has one runtime package, `WebSocket4D`, for Win32, Win64 and Linux64. There
+is no design-time package, because the library has no components.
 
 | Package | Contains | Requires |
 |---|---|---|
-| `packages\WebSocket4D.dproj` | Core, client, sockets, TLS abstraction, the platform units of the target and, on Windows, the Indy backend and `WebSocket4D.Defaults` | `rtl` and Indy, which ship with Delphi |
-| `packages\WebSocket4D.TaurusTLS.dproj` | The TaurusTLS backend | `WebSocket4D` and `TaurusTLS_RT` (TaurusTLS 1.0.11.53 from GetIt) |
+| `packages\WebSocket4D.dproj` | Core, client, sockets, the platform units of the target, the TLS abstraction with the TaurusTLS backend, and `WebSocket4D.Defaults` | `rtl` and Indy, which ship with Delphi, and `TaurusTLS_RT` |
 
-Build `WebSocket4D` first; if you do not use TaurusTLS, it is the only package you need. The
-packages use `{$LIBSUFFIX AUTO}`, so the BPL name carries the compiler version, for example
-`WebSocket4D370.bpl` for RAD Studio 13.
+Build `TaurusTLS_RT` first, from the folder of your Delphi version in `lib\taurustls\Packages`
+(`d11`, `d12`, `d13`); `WebSocket4D.groupproj` lists the one for RAD Studio 13 ahead of
+`WebSocket4D`. The package uses `{$LIBSUFFIX AUTO}`, so the BPL name carries the compiler version,
+for example `WebSocket4D370.bpl` for RAD Studio 13.
 
 With DPM, install the package `GDK.WebSocket4D`:
 
@@ -86,17 +93,25 @@ With DPM, install the package `GDK.WebSocket4D`:
 dpm install GDK.WebSocket4D c:\myprojects\project1.dproj
 ```
 
-DPM builds the `WebSocket4D` package for RAD Studio 11 to 13, Win32 and Win64 (only 13 is tested,
-see [Requirements](#requirements)). Indy is declared as a bundled dependency, so DPM uses the Indy
-that ships with Delphi. The TaurusTLS backend is not part of the DPM package, because TaurusTLS
-comes from GetIt; to use it, add `Source\Tls\TaurusTLS` and TaurusTLS's `Source` folder to your
-search path, or build `packages\WebSocket4D.TaurusTLS.dproj`. The package includes
-`WebSocket4D.Defaults`, so `TWsDefaults.CreateClient` works as shown below.
+DPM builds the `WebSocket4D` package for RAD Studio 11 to 13, Win32 and Win64. Indy is declared as
+a bundled dependency, so DPM uses the Indy that ships with Delphi, and TaurusTLS as a dependency
+on its DPM package. The package includes `WebSocket4D.Defaults`, so `TWsDefaults.CreateClient`
+works as shown below.
+
+If you distribute a program built with WebSocket4D in binary form, the licences of two libraries
+that end up in it ask for a notice. TaurusTLS and Indy are each dual licensed, under a modified
+BSD licence or MPL 1.1. The BSD licence requires that the documentation, about box or other
+materials of a binary distribution reproduce the copyright notice, the list of conditions and the
+disclaimer. The notices are
+"Portions of this software are Copyright (c) 2024 TaurusTLS Developers" and "Portions of this
+software are Copyright (c) 1993 - 2018, Chad Z. Hower (Kudzu) and the Indy Pit Crew"; the full
+texts are in TaurusTLS's and Indy's licence files. OpenSSL, which you ship as separate libraries,
+is under the Apache License 2.0.
 
 ## Getting started
 
 Connect, then take messages from the queue on your own thread. The examples create the client
-with `TWsDefaults.CreateClient`, which uses the Indy TLS backend on Windows and TaurusTLS on Linux
+with `TWsDefaults.CreateClient`, which uses the TaurusTLS backend and the platform of the target
 (see [Platform](#platform)):
 
 ```delphi
@@ -177,52 +192,72 @@ and run both.
 
 ## TLS
 
-For a `wss://` URL, the client asks its TLS factory for a new session on every connect. Two
-backends come with the library:
+For a `wss://` URL, the client asks its TLS factory for a new session on every connect. The
+library's backend is `TWsTaurusTlsFactory` (unit `WebSocket4D.Tls.TaurusTLS.Factory`), which uses
+TaurusTLS 1.1 and OpenSSL 3.0 or later on Windows and Linux; `TWsDefaults.CreateClient` uses it.
 
-| Backend | Unit | Platforms | OpenSSL libraries |
-|---|---|---|---|
-| Indy (default on Windows) | `WebSocket4D.Tls.Indy.Factory` | Windows | `libeay32.dll`, `ssleay32.dll` next to the executable (OpenSSL 1.0.2u, for example from [IndySockets/OpenSSL-Binaries](https://github.com/IndySockets/OpenSSL-Binaries)) |
-| TaurusTLS | `WebSocket4D.Tls.TaurusTLS.Factory` | Windows, Linux | Windows: `libssl-3-x64.dll`, `libcrypto-3-x64.dll` next to the executable (Win32: `libssl-3.dll`, `libcrypto-3.dll`). Linux: the distribution's `libssl.so.3` and `libcrypto.so.3`. OpenSSL 1.1.1 or later |
+| Platform | OpenSSL libraries |
+|---|---|
+| Win64 | `libssl-3-x64.dll` and `libcrypto-3-x64.dll` next to the executable |
+| Win32 | `libssl-3.dll` and `libcrypto-3.dll` next to the executable |
+| Linux64 | The distribution's `libssl.so.3` and `libcrypto.so.3` |
 
-`TWsDefaults.CreateClient` uses Indy on Windows, so a plain Windows build depends only on what
-ships with Delphi, and TaurusTLS on Linux, where it is the only backend. TaurusTLS needs TaurusTLS
-1.0.11.53 from GetIt, with `Source\Tls\TaurusTLS` and TaurusTLS's own `Source` folder on the
-search path. To use it on Windows as well, pass its factory; TaurusTLS is compiled in only when
-you use that unit:
+For Windows, the TaurusTLS developers publish OpenSSL builds in the
+[OpenSSL-Distribution](https://github.com/TaurusTLS-Developers/OpenSSL-Distribution) repository.
+The DLLs are in the root of each zip and
+carry an Authenticode signature; they are built against the dynamic Visual C++ runtime. The unit
+tests run with OpenSSL 3.5.10 from that repository:
+
+| Download | SHA-256 of the zip |
+|---|---|
+| [`openssl-3.5.10-Windows-x64.zip`](https://github.com/TaurusTLS-Developers/OpenSSL-Distribution/releases/download/v3.5.10/openssl-3.5.10-Windows-x64.zip) | `7B52E60601D29CB792A30E7E66C5E0C9EA6DD7BF064930820875F7A0F6B314A7` |
+| [`openssl-3.5.10-Windows-x86.zip`](https://github.com/TaurusTLS-Developers/OpenSSL-Distribution/releases/download/v3.5.10/openssl-3.5.10-Windows-x86.zip) | `7D1347EE4CE9D150066FBA5AF078DD57DEE8785369B577866966C7051F5925AC` |
+
+OpenSSL publishes security fixes several times a year. Ship the newest release of the branch you
+use, from a source you trust, check its hash, and replace it when a fix comes out; the table
+names the build the tests ran with, which is not a recommendation to stay on it.
+[SECURITY.md](SECURITY.md) has more on this.
+
+TaurusTLS loads OpenSSL once per process. On Linux it finds the system's OpenSSL through the
+dynamic linker's search path. On Windows, if the DLLs are not next to the executable, set their
+folder once at startup, before the first `wss://` connect:
 
 ```delphi
 uses
-  WebSocket4D.Tls.Factory,
-  WebSocket4D.Tls.TaurusTLS.Factory;
+  TaurusTLSLoader;
 
-const TlsFactory: IWsTlsFactory = TWsTaurusTlsFactory.Create;
-const Client = TWsDefaults.CreateClient(TlsFactory);
+GetOpenSSLLoader.OpenSSLPath := 'C:\MyApp\lib';
 ```
 
-Both backends load OpenSSL from a process-wide folder. On Linux, TaurusTLS finds the system's
-OpenSSL through the dynamic linker's search path. On Windows, if the DLLs are not next to the
-executable, set that folder once at startup, with `IdOpenSSLSetLibPath('...')` (unit `IdSSLOpenSSLHeaders`)
-for Indy or `GetOpenSSLLoader.OpenSSLPath := '...'` (unit `TaurusTLSLoader`) for TaurusTLS. Each
-backend checks its library on every `wss://` connect, before any network I/O. If the libraries
-are missing, have an unsupported version or lack a function the backend needs, `Connect` raises
-`EWebSocketTlsLibraryError`, which names the libraries, the reason and how to set the folder.
+The backend checks the library on every `wss://` connect, before any network I/O. If the
+libraries are missing or TaurusTLS cannot use them, `Connect` raises `EWebSocketTlsLibraryError`,
+which names the libraries, the reason and how to set the folder. A later `Connect` searches
+again, so it succeeds once the libraries are in place.
 
-Certificate checking works the same on both backends: with `TlsOptions.VerifyPeer` on, which is
-the default, the certificate chain is checked against the system's root certificates and the
-certificate must match the host name. On Windows these are the Windows root store; on Linux,
-TaurusTLS uses OpenSSL's default certificate locations, which the `ca-certificates` package fills
-on Debian and Ubuntu. Indy itself checks neither the chain against a root store nor the host
-name; the Indy backend adds both.
+With `TlsOptions.VerifyPeer` on, which is the default, the certificate chain is checked against
+the system's root certificates and the certificate must match the host in the URL. On Windows the
+roots are the Windows root store; on Linux, OpenSSL's default certificate locations, which the
+`ca-certificates` package fills on Debian and Ubuntu.
 
-The two backends differ in the OpenSSL they load. The Indy backend needs OpenSSL 1.0.2, a branch
-the OpenSSL project no longer supports: it has had no public security fixes since the end of
-2019. The TaurusTLS backend uses OpenSSL 3. Neither makes a connection safe by itself; what matters
-is that you ship a current OpenSSL build from a source you trust and update it when OpenSSL
-publishes fixes. [SECURITY.md](SECURITY.md) has more on this.
+To trust your own certificate authority, for example for a server inside your network, set
+`TlsOptions.CaFile` to a PEM file with one or more CA certificates:
+
+```delphi
+var Options := Client.TlsOptions;
+Options.CaFile := 'C:\MyApp\ca.pem';
+Client.TlsOptions := Options;
+```
+
+The file replaces the system's root certificates for that client: a server whose certificate
+chains to a public CA that is not in the file is refused. `Connect` raises `EWebSocketError`
+before any network I/O when the file does not exist. The host check stays on. A URL with a host
+name needs that name as a DNS entry in the certificate's subject alternative names, and a URL
+with an IP address needs that address as an IP entry; a certificate with only the host name is
+refused for a URL with the IP address, and the other way around.
 
 To use another TLS library, implement `IWsTlsFactory` (`WebSocket4D.Tls.Factory`) and
-`IWsTlsSession` (`WebSocket4D.Tls.Session`). In `Attach`, a session installs an IOHandler that
+`IWsTlsSession` (`WebSocket4D.Tls.Session`) and pass the factory to
+`TWsDefaults.CreateClient(TlsFactory)`. In `Attach`, a session installs an IOHandler that
 descends from Indy's `TIdSSLIOHandlerSocketBase`. The transport turns on its `PassThrough`, opens
 the TCP connection, and then starts the TLS handshake by turning `PassThrough` off, so the
 handshake deadline can cut it off. After the handshake, `PrepareIo` receives the connection's
@@ -247,7 +282,7 @@ library:
 `TWsDefaults` (unit `WebSocket4D.Defaults`, in the `Source` folder) creates the platform and TLS
 factory for the target you compile for. `TWsDefaults.CreateClient` is short for
 `TWebSocketClient.Create(TWsDefaults.TlsFactory, TWsDefaults.Platform)`, and
-`TWsDefaults.CreateClient(TlsFactory)` keeps the platform and takes another TLS backend. It is the
+`TWsDefaults.CreateClient(TlsFactory)` keeps the platform and takes your own TLS factory. It is the
 only unit that chooses by platform, so it is optional: code that passes its own objects does not
 need it.
 
@@ -301,7 +336,7 @@ uses
 TWsZstdLoader.LibraryFolder := 'C:\MyApp\lib';
 ```
 
-Like the TLS backends, the zstd decoder is checked before any network I/O: `Connect` loads the
+Like the TLS backend, the zstd decoder is checked before any network I/O: `Connect` loads the
 library once per process, binds every function the decoder calls and checks the version. If
 anything is missing, it raises `EWebSocketCompressionLibraryError`, which names the library, the
 reason and how to set the folder.
@@ -332,6 +367,7 @@ Set these properties before you call `Connect`:
 | `TransportCompression` | `None` | Stream compression: `ZlibStream`, `ZstdStream`, or `None` to take it from the URL |
 | `MaxZstdWindowLog` | 23 (8 MB) | zstd-stream only: largest window a frame may declare, as a power of two from 10 to 31 (30 on Win32). A larger window closes the connection with 1009 |
 | `TlsOptions.VerifyPeer` | `True` | Verify the certificate and host name |
+| `TlsOptions.CaFile` | empty | PEM file with the CA certificates a server certificate may chain to, in place of the system's root certificates. Empty uses the system's root certificates. Used when `VerifyPeer` is on (see [TLS](#tls)) |
 | `ConnectTimeout` | 10 s | Limit for the TCP connect and for each read during the TLS handshake |
 | `HandshakeTimeout` | 15 s | Limit for the whole opening handshake: TCP connect, TLS handshake and the server's upgrade response together. A server that sends its answer slowly cannot stretch it. The host name lookup is not cut off: a slow DNS server can make `Connect` take longer, up to the operating system's resolver timeout |
 | `SendTimeout` | 30 s | Limit for a send the server does not take. Without TLS it applies to each 64 KB of a frame, with TLS to a stretch in which nothing is written, so a large message on a slow connection may take longer in total. When it passes, the send raises `EWebSocketTransportError` and the connection ends |
@@ -365,9 +401,9 @@ class:
 |---|---|---|
 | `EWebSocketTransportError` | DNS failure, refused or timed-out connection, failed TLS handshake (including a rejected certificate), socket errors, a send the server did not take within `SendTimeout`. Indy's original exception is in `InnerException` | Yes |
 | `EWebSocketHandshakeError` | The handshake did not complete within `HandshakeTimeout`, the connection closed during it, or the server did not accept the upgrade (a status other than 101, or an invalid upgrade response) | Depends on the status |
-| `EWebSocketTlsLibraryError` | The TLS backend's OpenSSL libraries are missing, too old or incomplete | No |
+| `EWebSocketTlsLibraryError` | The OpenSSL libraries are missing, or TaurusTLS cannot use them | No |
 | `EWebSocketCompressionLibraryError` | libzstd (`libzstd.dll`, `libzstd.so.1`) is missing, too old or incomplete | No |
-| `EWebSocketError` | A nil TLS factory or platform passed to the constructor, no URL or an invalid URL, a size option, `HandshakeTimeout` or `SendTimeout` that is not greater than zero, a `MaxZstdWindowLog` outside the range zstd supports, `TransportCompression` disagreeing with the URL, a header line without a valid name, with a control character in the value, or with a header the client sends itself, a `Protocols` list with an empty, invalid or repeated name, a TLS session whose `Attach` installs no `TIdSSLIOHandlerSocketBase`, `DispatchMode` `Thread` without `OnMessage`, `Connect` called while already connected, or `OnMessage` or `OnReaderMessage` assigned while connected | No |
+| `EWebSocketError` | A nil TLS factory or platform passed to the constructor, no URL or an invalid URL, a size option, `HandshakeTimeout` or `SendTimeout` that is not greater than zero, a `MaxZstdWindowLog` outside the range zstd supports, a `TlsOptions.CaFile` that does not exist, `TransportCompression` disagreeing with the URL, a header line without a valid name, with a control character in the value, or with a header the client sends itself, a `Protocols` list with an empty, invalid or repeated name, a TLS session whose `Attach` installs no `TIdSSLIOHandlerSocketBase`, `DispatchMode` `Thread` without `OnMessage`, `Connect` called while already connected, or `OnMessage` or `OnReaderMessage` assigned while connected | No |
 
 The two library errors descend from `EWebSocketLibraryError` rather than from
 `EWebSocketTransportError` on purpose: retrying cannot bring back a missing library. Once the
@@ -460,8 +496,8 @@ this library yet.
 - No HTTP or HTTPS proxy support: the client always connects to the server directly, so it
   cannot tunnel through a proxy with `CONNECT`.
 - Redirects are not followed: a 3xx response to the handshake fails `Connect`.
-- TLS has one option, `VerifyPeer`. Client certificates, a custom CA bundle and certificate
-  pinning are not supported.
+- TLS has two options, `VerifyPeer` and `CaFile`. Client certificates and certificate pinning
+  are not supported.
 - No automatic reconnect; reconnect and session-resume logic belongs in the application.
 
 ## Contributing
@@ -472,6 +508,8 @@ a public issue.
 
 ## Licence
 
-WebSocket4D is released under the [MIT License](LICENSE). The Autobahn|Testsuite submodule in
-`Tests/Autobahn/autobahn-testsuite` is a separate project under its own licence (Apache 2.0); it
-is used only to test the client and is not part of the library.
+WebSocket4D is released under the [MIT License](LICENSE). Two submodules are separate projects
+under their own licences. TaurusTLS in `lib/taurustls` (modified BSD or MPL 1.1) is compiled into
+programs that use the library; [Installation](#installation) says which notice a binary
+distribution carries. Autobahn|Testsuite in `Tests/Autobahn/autobahn-testsuite` (Apache 2.0) is
+used only to test the client and is not part of the library.

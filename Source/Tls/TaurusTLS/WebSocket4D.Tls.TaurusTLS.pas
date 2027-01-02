@@ -14,6 +14,8 @@ type
   /// TLS through TaurusTLS and OpenSSL 3. TaurusTLS loads the OpenSSL library
   /// process-wide; set GetOpenSSLLoader.OpenSSLPath once at startup if the
   /// libraries are not next to the exe (Windows) or on the linker path (Linux).
+  /// With VerifyPeer on, the chain is checked against the system's root certificates,
+  /// or against TWsTlsOptions.CaFile alone when that is set.
   TWsTaurusTlsSession = class(TInterfacedObject, IWsTlsSession)
   private
     FOptions: TWsTlsOptions;
@@ -22,6 +24,7 @@ type
     FSocket: IWsSocket;
 
     procedure ConfigureVerification(const SslOptions: TTaurusTLSOptions);
+    procedure TrustRootCertificates(const SslOptions: TTaurusTLSOptions);
     function ResultFor(const CallResult: Integer; const Bytes: NativeUInt): TWsTlsIo;
 
   public
@@ -36,6 +39,7 @@ type
 implementation
 
 uses
+  System.SysUtils,
   IdCTypes,
   TaurusTLSHeaders_ssl,
   TaurusTLSHeaders_err;
@@ -62,14 +66,26 @@ procedure TWsTaurusTlsSession.ConfigureVerification(const SslOptions: TTaurusTLS
 begin
   if FOptions.VerifyPeer then
   begin
-    SslOptions.VerifyMode                      := [sslvrfPeer];
-    SslOptions.VerifyHostname                  := True;
-    SslOptions.UseSystemRootCACertificateStore := True;
+    SslOptions.VerifyMode     := [sslvrfPeer];
+    SslOptions.VerifyHostname := True;
+    TrustRootCertificates(SslOptions);
   end
   else
   begin
     SslOptions.VerifyMode     := [];
     SslOptions.VerifyHostname := False;
+  end;
+end;
+
+procedure TWsTaurusTlsSession.TrustRootCertificates(const SslOptions: TTaurusTLSOptions);
+begin
+  const CaFile = FOptions.CaFile;
+  const UsesSystemRoots = CaFile.Trim.IsEmpty;
+  SslOptions.UseSystemRootCACertificateStore := UsesSystemRoots;
+  if not UsesSystemRoots then
+  begin
+    const Certificates = FHandler.ClientCert;
+    Certificates.RootKey := CaFile;
   end;
 end;
 

@@ -72,6 +72,7 @@
         <DCCReference Include="IndySystem.dcp"/>
         <DCCReference Include="IndyCore.dcp"/>
         <DCCReference Include="IndyProtocols.dcp"/>
+        <DCCReference Include="TaurusTLS_RT.dcp"/>
         <DCCReference Include="..\Source\Core\WebSocket4D.Exceptions.pas"/>
         <DCCReference Include="..\Source\Core\WebSocket4D.Utf8.pas"/>
         <DCCReference Include="..\Source\Core\WebSocket4D.Types.pas"/>
@@ -96,11 +97,9 @@
         <DCCReference Include="..\Source\Tls\WebSocket4D.Tls.Types.pas"/>
         <DCCReference Include="..\Source\Tls\WebSocket4D.Tls.Session.pas"/>
         <DCCReference Include="..\Source\Tls\WebSocket4D.Tls.Factory.pas"/>
-        <DCCReference Include="..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Access.pas"/>
-        <DCCReference Include="..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Loader.pas"/>
-        <DCCReference Include="..\Source\Tls\Indy\WebSocket4D.Tls.Indy.RootStore.pas"/>
-        <DCCReference Include="..\Source\Tls\Indy\WebSocket4D.Tls.Indy.pas"/>
-        <DCCReference Include="..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Factory.pas"/>
+        <DCCReference Include="..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Loader.pas"/>
+        <DCCReference Include="..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.pas"/>
+        <DCCReference Include="..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Factory.pas"/>
         <DCCReference Include="..\Source\Client\WebSocket4D.Client.Url.pas"/>
         <DCCReference Include="..\Source\Client\WebSocket4D.Client.MaskKeys.pas"/>
         <DCCReference Include="..\Source\Client\WebSocket4D.Client.Handshake.Types.pas"/>

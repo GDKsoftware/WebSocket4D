@@ -1,3 +1,7 @@
 [submodule "Tests/Autobahn/autobahn-testsuite"]
 	path = Tests/Autobahn/autobahn-testsuite
 	url = https://github.com/crossbario/autobahn-testsuite.git
+[submodule "lib/taurustls"]
+	path = lib/taurustls
+	url = https://github.com/TaurusTLS-Developers/TaurusTLS.git
+	ignore = untracked
