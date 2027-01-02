@@ -38,9 +38,9 @@ inline variables and constants, 10.3 Rio is the oldest version it can work with 
 
 The library needs two things that do not ship with Delphi:
 
-- [TaurusTLS](https://github.com/TaurusTLS-Developers/TaurusTLS) 1.1, which the TLS backend and
-  `WebSocket4D.Defaults` compile against. The repository carries it as the submodule
-  `lib/taurustls`, pinned at tag `1.1.0.61`.
+- [TaurusTLS](https://github.com/TaurusTLS-Developers/TaurusTLS) 1.1.62 or a later 1.1 release,
+  which the TLS backend and `WebSocket4D.Defaults` compile against. The repository carries it as
+  the submodule `lib/taurustls`, pinned at tag `1.1.0.62`.
 - For `wss://`, the OpenSSL 3 libraries at runtime (see [TLS](#tls)); for `compress=zstd-stream`,
   libzstd (see [Compression](#compression)). Plain `ws://` connections load neither.
 
@@ -73,7 +73,7 @@ Source;Source\Core;Source\Client;Source\Socket;Source\Platform;Source\Tls;Source
 `WebSocket4D.Socket.Linux` and `WebSocket4D.Platform.Linux` for Linux. The compiler compiles only
 the units your code uses, so the folders above work for both. If a TaurusTLS from GetIt or another
 copy is on the IDE's library path as well, make sure the project's search path comes first: the
-backend needs TaurusTLS 1.1.
+backend needs TaurusTLS 1.1.62 or later.
 
 The `packages` folder has one runtime package, `WebSocket4D`, for Win32, Win64 and Linux64. There
 is no design-time package, because the library has no components.
@@ -94,9 +94,25 @@ dpm install GDK.WebSocket4D c:\myprojects\project1.dproj
 ```
 
 DPM builds the `WebSocket4D` package for RAD Studio 11 to 13, Win32 and Win64. Indy is declared as
-a bundled dependency, so DPM uses the Indy that ships with Delphi, and TaurusTLS as a dependency
-on its DPM package. The package includes `WebSocket4D.Defaults`, so `TWsDefaults.CreateClient`
-works as shown below.
+a bundled dependency, so DPM uses the Indy that ships with Delphi. TaurusTLS is a dependency on
+its DPM package, version 1.1.62 or a later 1.1 release: DPM installs the newest of those, or keeps
+the one your project already has. A project that has an older TaurusTLS gets a package conflict
+from DPM; update TaurusTLS in that project first. The package includes `WebSocket4D.Defaults`, so
+`TWsDefaults.CreateClient` works as shown below.
+
+Two things to know when you install for RAD Studio 13:
+
+- DPM also builds the design-time package of TaurusTLS, and that build calls Microsoft's resource
+  compiler `rc.exe`, which RAD Studio 13 does not ship (the Windows SDK has one). The install
+  stops with `Unable to invoke rc.exe`; with an `rc.exe` in the `bin` folder of RAD Studio 13 it
+  succeeds.
+- DPM reads the compiler from `ProjectVersion` in the `.dproj` and takes 20.0 to 20.3 for
+  RAD Studio 12. If your RAD Studio 13 project has such a value, name the compiler on the first
+  install. DPM stores it in the project and uses it from then on:
+
+  ```bat
+  dpm install GDK.WebSocket4D c:\myprojects\project1.dproj -compiler=13.0
+  ```
 
 If you distribute a program built with WebSocket4D in binary form, the licences of two libraries
 that end up in it ask for a notice. TaurusTLS and Indy are each dual licensed, under a modified

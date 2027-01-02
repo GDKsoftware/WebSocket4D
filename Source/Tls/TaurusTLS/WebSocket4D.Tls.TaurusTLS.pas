@@ -103,7 +103,7 @@ function TWsTaurusTlsSession.Read(const Buffer: PByte; const Count: Integer): TW
 begin
   var BytesRead: TIdC_SIZET := 0;
   ERR_clear_error;
-  const ReadResult = SSL_read_ex(FSsl, Buffer^, Count, BytesRead);
+  const ReadResult = SSL_read_ex(FSsl, Buffer, Count, BytesRead);
   Result := ResultFor(ReadResult, BytesRead);
 end;
 
@@ -111,7 +111,7 @@ function TWsTaurusTlsSession.Write(const Buffer: PByte; const Count: Integer): T
 begin
   var Written: TIdC_SIZET := 0;
   ERR_clear_error;
-  const WriteResult = SSL_write_ex(FSsl, Buffer^, Count, Written);
+  const WriteResult = SSL_write_ex(FSsl, Buffer, Count, Written);
   Result := ResultFor(WriteResult, Written);
 end;
 
