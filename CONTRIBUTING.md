@@ -48,7 +48,7 @@ unit directly in `Source/`.
 TaurusTLS comes from the submodule `lib/taurustls`. Every project has `lib\taurustls\Source` on
 its search path, so no project depends on a TaurusTLS installed in the IDE. To move to another
 TaurusTLS release, check out its tag in the submodule, run the tests on every platform, and commit
-the new submodule commit together with the version this page and the README name.
+the new submodule commit together with the version the README and `GDK.WebSocket4D.dspec` name.
 
 [coding-rules.md](coding-rules.md) has the rules that go with this structure, including where
 code for one platform may go.
@@ -98,9 +98,6 @@ so a TaurusTLS package installed in the IDE stays as it is. Built from the IDE, 
 the RAD Studio folders under `Public\Documents\Embarcadero\Studio\37.0`. The project group is for
 RAD Studio 13; with 11.3 or 12, build `TaurusTLS_RT` from `lib\taurustls\Packages\d11` or `d12`
 and then the other projects one by one.
-
-Compiling TaurusTLS from source gives one hint that the library cannot fix, H2445 in
-`TaurusTLSLoader.pas`; it shows up in the test project, the samples and AutobahnClient.
 
 Before a pull request that adds or removes units, also build the `WebSocket4D` package for Win32,
 and for Linux64 if you have a Linux SDK (see [Linux](#linux)).
