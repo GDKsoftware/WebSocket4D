@@ -2,8 +2,8 @@
 min dpm client version: 1.0.0
 metadata:
   id: GDK.WebSocket4D
-  version: 2.0.1
-  description: 'WebSocket client (RFC 6455) for Delphi on Windows: a reader thread per connection, a lock-free message queue, permessage-deflate and zlib/zstd stream compression, and TLS through Indy with verification against the Windows root store.'
+  version: 3.0.0
+  description: 'WebSocket client (RFC 6455) for Delphi on Windows: a reader thread per connection, a lock-free message queue, permessage-deflate and zlib/zstd stream compression, and TLS through TaurusTLS and OpenSSL 3, verified against the Windows root store or your own CA file.'
   authors:
     - GDK Software
   projectUrl: https://github.com/GDKsoftware/WebSocket4D
@@ -34,12 +34,14 @@ templates:
         version: bundled
       - id: Indy.Protocols
         version: bundled
+      - id: TaurusTLS_Developers.TaurusTLS
+        version: 1.1.61
     source:
       - src: ./Source/Core/*.pas
       - src: ./Source/Socket/*.pas
       - src: ./Source/Platform/*.pas
       - src: ./Source/Tls/*.pas
-      - src: ./Source/Tls/Indy/*.pas
+      - src: ./Source/Tls/TaurusTLS/*.pas
       - src: ./Source/Client/*.pas
       - src: ./Source/WebSocket4D.Defaults.pas
       - src: ./packages/WebSocket4D.dpk

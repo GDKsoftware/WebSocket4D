@@ -38,19 +38,14 @@ uses
   WebSocket4D.Tls.Factory in '..\Source\Tls\WebSocket4D.Tls.Factory.pas',
   WebSocket4D.Socket in '..\Source\Socket\WebSocket4D.Socket.pas',
   WebSocket4D.Platform in '..\Source\Platform\WebSocket4D.Platform.pas',
+  WebSocket4D.Tls.TaurusTLS.Loader in '..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Loader.pas',
+  WebSocket4D.Tls.TaurusTLS in '..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.pas',
+  WebSocket4D.Tls.TaurusTLS.Factory in '..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Factory.pas',
 {$IFDEF MSWINDOWS}
-  WebSocket4D.Tls.Indy.Access in '..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Access.pas',
-  WebSocket4D.Tls.Indy.Loader in '..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Loader.pas',
-  WebSocket4D.Tls.Indy.RootStore in '..\Source\Tls\Indy\WebSocket4D.Tls.Indy.RootStore.pas',
-  WebSocket4D.Tls.Indy in '..\Source\Tls\Indy\WebSocket4D.Tls.Indy.pas',
-  WebSocket4D.Tls.Indy.Factory in '..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Factory.pas',
   WebSocket4D.Socket.Winsock in '..\Source\Socket\WebSocket4D.Socket.Winsock.pas',
   WebSocket4D.Platform.Windows in '..\Source\Platform\WebSocket4D.Platform.Windows.pas',
 {$ENDIF}
 {$IFDEF LINUX}
-  WebSocket4D.Tls.TaurusTLS.Loader in '..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Loader.pas',
-  WebSocket4D.Tls.TaurusTLS in '..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.pas',
-  WebSocket4D.Tls.TaurusTLS.Factory in '..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Factory.pas',
   WebSocket4D.Socket.Linux in '..\Source\Socket\WebSocket4D.Socket.Linux.pas',
   WebSocket4D.Platform.Linux in '..\Source\Platform\WebSocket4D.Platform.Linux.pas',
 {$ENDIF}
@@ -65,9 +60,7 @@ uses
   WebSocket4D.Socket.CountingFactory in 'Socket\WebSocket4D.Socket.CountingFactory.pas',
   WebSocket4D.Socket.Test in 'Socket\WebSocket4D.Socket.Test.pas',
   WebSocket4D.Client.Transport.Test in 'Client\WebSocket4D.Client.Transport.Test.pas',
-{$IFDEF MSWINDOWS}
-  WebSocket4D.Tls.Indy.Loader.Test in 'Tls\Indy\WebSocket4D.Tls.Indy.Loader.Test.pas',
-{$ENDIF}
+  WebSocket4D.Tls.TaurusTLS.Loader.Test in 'Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Loader.Test.pas',
   WebSocket4D.Client.Handshake.Test in 'Client\WebSocket4D.Client.Handshake.Test.pas',
   WebSocket4D.Client.Handshake.Deflate.Test in 'Client\WebSocket4D.Client.Handshake.Deflate.Test.pas',
   WebSocket4D.Inflater.Test in 'Core\WebSocket4D.Inflater.Test.pas',
@@ -81,15 +74,12 @@ uses
   WebSocket4D.Exceptions.Test in 'Core\WebSocket4D.Exceptions.Test.pas',
   WebSocket4D.IpAddress.Test in 'Core\WebSocket4D.IpAddress.Test.pas',
   WebSocket4D.Tls.DelayedFactory in 'Tls\WebSocket4D.Tls.DelayedFactory.pas',
-{$IFDEF MSWINDOWS}
-  WebSocket4D.Tls.Indy.TestCertificate in 'Tls\Indy\WebSocket4D.Tls.Indy.TestCertificate.pas',
+  WebSocket4D.Tls.TaurusTLS.TestCertificate in 'Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.TestCertificate.pas',
   WebSocket4D.Client.TlsServer.Test in 'Client\WebSocket4D.Client.TlsServer.Test.pas',
-{$ENDIF}
+  WebSocket4D.Client.TlsVerification.Test in 'Client\WebSocket4D.Client.TlsVerification.Test.pas',
 {$IFDEF LINUX}
   WebSocket4D.Socket.Linux.SigPipeCounter in 'Socket\WebSocket4D.Socket.Linux.SigPipeCounter.pas',
-  WebSocket4D.Tls.TaurusTLS.TestCertificate in 'Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.TestCertificate.pas',
   WebSocket4D.Client.TlsDisconnect.Linux.Test in 'Client\WebSocket4D.Client.TlsDisconnect.Linux.Test.pas',
-  WebSocket4D.Client.TlsServer.Linux.Test in 'Client\WebSocket4D.Client.TlsServer.Linux.Test.pas',
 {$ENDIF}
   WebSocket4D.Client.TestServer in 'Client\WebSocket4D.Client.TestServer.pas',
   WebSocket4D.Client.TrickleServer in 'Client\WebSocket4D.Client.TrickleServer.pas',

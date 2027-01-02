@@ -9,8 +9,8 @@ from the rest of the code. The rules apply to all code in this repository;
 - **One type with behaviour per unit.** Records that belong to a single class (options,
   slots, results) go into `<Unit>.Types`, for example `WebSocket4D.Tls.Types`.
 - **Folders are layers.** `Source/Core` uses only the RTL; `Source/Socket` uses Core;
-  `Source/Tls` and `Source/Platform` use Core and Socket; backends in `Source/Tls/<Backend>` use
-  Core, Socket and Tls;
+  `Source/Tls` and `Source/Platform` use Core and Socket; the backend in `Source/Tls/TaurusTLS`
+  uses Core, Socket and Tls;
   `Source/Client` may use all of them, and `WebSocket4D.Defaults` sits on top. Never add a
   `uses` that points the other way.
 - **Exception classes are grouped** in `WebSocket4D.Exceptions`. They are a small hierarchy with
@@ -65,9 +65,3 @@ events, samples, tests), the general style applies.
 - **`on E: Exception` without re-raise at thread entry points and around user callbacks.**
   Reason: an exception escaping a worker thread or a user handler must not kill the connection
   silently; it is reported through `OnError` or turned into a close code.
-- **Cracker classes for TLS handles**: `TIdSSLSocketAccess` with `TIdSSLContextAccess`
-  (`WebSocket4D.Tls.Indy.Access`; two crackers in one unit, as they open up one library).
-  Reason: Indy keeps the `PSSL` and `SSL_CTX` handles protected. The Indy session needs `PSSL`
-  for direct non-blocking `SSL_read`/`SSL_write`, and `SSL_CTX` to load the Windows root store.
-  Re-check on every Indy upgrade. TaurusTLS exposes `PSSL` through the public
-  `TTaurusTLSSocket.SSL` property, so its backend needs no cracker.

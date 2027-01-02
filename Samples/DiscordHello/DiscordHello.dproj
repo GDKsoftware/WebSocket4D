@@ -37,8 +37,7 @@
     <PropertyGroup Condition="'$(Base)'!=''">
         <SanitizedProjectName>DiscordHello</SanitizedProjectName>
         <DCC_Namespace>System;Xml;Data;Datasnap;Web;Soap;Winapi;System.Win;$(DCC_Namespace)</DCC_Namespace>
-        <DCC_UnitSearchPath>..\..\Source\Core;..\..\Source\Client;..\..\Source\Tls;..\..\Source\Tls\Indy;..\..\Source\Tls\TaurusTLS;$(BDSCatalogRepository)\TaurusTLS\1.0.11.53\Source;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
-        <DCC_IncludePath>$(BDSCatalogRepository)\TaurusTLS\1.0.11.53\Source;$(DCC_IncludePath)</DCC_IncludePath>
+        <DCC_UnitSearchPath>..\..\Source\Core;..\..\Source\Client;..\..\Source\Tls;..\..\lib\taurustls\Source;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <DCC_ExeOutput>..\..\bin\$(Platform)\$(Config)</DCC_ExeOutput>
         <DCC_DcuOutput>..\..\dcu\$(Platform)\$(Config)\DiscordHello</DCC_DcuOutput>
         <DCC_E>false</DCC_E>
@@ -93,11 +92,6 @@
         <DCCReference Include="..\..\Source\Tls\WebSocket4D.Tls.Types.pas"/>
         <DCCReference Include="..\..\Source\Tls\WebSocket4D.Tls.Session.pas"/>
         <DCCReference Include="..\..\Source\Tls\WebSocket4D.Tls.Factory.pas"/>
-        <DCCReference Include="..\..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Access.pas"/>
-        <DCCReference Include="..\..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Loader.pas"/>
-        <DCCReference Include="..\..\Source\Tls\Indy\WebSocket4D.Tls.Indy.RootStore.pas"/>
-        <DCCReference Include="..\..\Source\Tls\Indy\WebSocket4D.Tls.Indy.pas"/>
-        <DCCReference Include="..\..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Factory.pas"/>
         <DCCReference Include="..\..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Loader.pas"/>
         <DCCReference Include="..\..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.pas"/>
         <DCCReference Include="..\..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Factory.pas"/>

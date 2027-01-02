@@ -3,8 +3,8 @@
         <ProjectGuid>{26D538E7-37A7-4D0D-92EE-7FC4579EA936}</ProjectGuid>
     </PropertyGroup>
     <ItemGroup>
+        <Projects Include="lib\taurustls\Packages\d13\TaurusTLS_RT.dproj"/>
         <Projects Include="packages\WebSocket4D.dproj"/>
-        <Projects Include="packages\WebSocket4D.TaurusTLS.dproj"/>
         <Projects Include="Tests\WebSocket4D.Tests.dproj"/>
         <Projects Include="Samples\EchoBench\EchoBench.dproj"/>
         <Projects Include="Samples\DiscordHello\DiscordHello.dproj"/>

@@ -37,7 +37,7 @@
     <PropertyGroup Condition="'$(Base)'!=''">
         <SanitizedProjectName>WebSocket4D_Tests</SanitizedProjectName>
         <DCC_Namespace>System;Xml;Data;Datasnap;Web;Soap;Winapi;System.Win;$(DCC_Namespace)</DCC_Namespace>
-        <DCC_UnitSearchPath>..\Source\Core;..\Source\Client;..\Source\Tls;..\Source\Tls\Indy;Core;Client;Tls\Indy;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
+        <DCC_UnitSearchPath>..\Source\Core;..\Source\Client;..\Source\Tls;Core;Client;..\lib\taurustls\Source;$(DCC_UnitSearchPath)</DCC_UnitSearchPath>
         <DCC_ExeOutput>..\bin\$(Platform)\$(Config)</DCC_ExeOutput>
         <DCC_DcuOutput>..\dcu\$(Platform)\$(Config)\WebSocket4D.Tests</DCC_DcuOutput>
         <DCC_E>false</DCC_E>
@@ -92,11 +92,9 @@
         <DCCReference Include="..\Source\Tls\WebSocket4D.Tls.Types.pas"/>
         <DCCReference Include="..\Source\Tls\WebSocket4D.Tls.Session.pas"/>
         <DCCReference Include="..\Source\Tls\WebSocket4D.Tls.Factory.pas"/>
-        <DCCReference Include="..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Access.pas"/>
-        <DCCReference Include="..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Loader.pas"/>
-        <DCCReference Include="..\Source\Tls\Indy\WebSocket4D.Tls.Indy.RootStore.pas"/>
-        <DCCReference Include="..\Source\Tls\Indy\WebSocket4D.Tls.Indy.pas"/>
-        <DCCReference Include="..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Factory.pas"/>
+        <DCCReference Include="..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Loader.pas"/>
+        <DCCReference Include="..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.pas"/>
+        <DCCReference Include="..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Factory.pas"/>
         <DCCReference Include="..\Source\Socket\WebSocket4D.Socket.pas"/>
         <DCCReference Include="..\Source\Socket\WebSocket4D.Socket.Winsock.pas"/>
         <DCCReference Include="..\Source\Socket\WebSocket4D.Socket.Linux.pas"/>
@@ -114,7 +112,7 @@
         <DCCReference Include="Socket\WebSocket4D.Socket.CountingFactory.pas"/>
         <DCCReference Include="Socket\WebSocket4D.Socket.Test.pas"/>
         <DCCReference Include="Client\WebSocket4D.Client.Transport.Test.pas"/>
-        <DCCReference Include="Tls\Indy\WebSocket4D.Tls.Indy.Loader.Test.pas"/>
+        <DCCReference Include="Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Loader.Test.pas"/>
         <DCCReference Include="Client\WebSocket4D.Client.Handshake.Test.pas"/>
         <DCCReference Include="Client\WebSocket4D.Client.Handshake.Deflate.Test.pas"/>
         <DCCReference Include="Core\WebSocket4D.Inflater.Test.pas"/>
@@ -128,7 +126,6 @@
         <DCCReference Include="Core\WebSocket4D.Exceptions.Test.pas"/>
         <DCCReference Include="Core\WebSocket4D.IpAddress.Test.pas"/>
         <DCCReference Include="Tls\WebSocket4D.Tls.DelayedFactory.pas"/>
-        <DCCReference Include="Tls\Indy\WebSocket4D.Tls.Indy.TestCertificate.pas"/>
         <DCCReference Include="Client\WebSocket4D.Client.TestServer.pas"/>
         <DCCReference Include="Client\WebSocket4D.Client.TrickleServer.pas"/>
         <DCCReference Include="Client\WebSocket4D.Client.StalledServer.pas"/>
@@ -136,10 +133,10 @@
         <DCCReference Include="Client\WebSocket4D.Client.CloseRecorder.pas"/>
         <DCCReference Include="Client\WebSocket4D.Client.Test.pas"/>
         <DCCReference Include="Client\WebSocket4D.Client.TlsServer.Test.pas"/>
+        <DCCReference Include="Client\WebSocket4D.Client.TlsVerification.Test.pas"/>
         <DCCReference Include="Socket\WebSocket4D.Socket.Linux.SigPipeCounter.pas"/>
         <DCCReference Include="Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.TestCertificate.pas"/>
         <DCCReference Include="Client\WebSocket4D.Client.TlsDisconnect.Linux.Test.pas"/>
-        <DCCReference Include="Client\WebSocket4D.Client.TlsServer.Linux.Test.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

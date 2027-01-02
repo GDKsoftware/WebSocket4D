@@ -6,13 +6,12 @@ uses
   IdContext,
   IdIOHandler,
   IdTCPServer,
-  IdSSL,
-  IdSSLOpenSSL;
+  IdSSL;
 
 type
-  /// Answers the opening handshake and echoes frames. CreateSecure serves it over TLS with the
-  /// given certificate and key files, or with a TLS handler the server then owns. A descendant
-  /// overrides ServeFrames to do something else than echo once the connection is open.
+  /// Answers the opening handshake and echoes frames. CreateSecure serves it over TLS with a TLS
+  /// handler the server then owns. A descendant overrides ServeFrames to do something else than
+  /// echo once the connection is open.
   TWsTestServer = class
   private
     FServer: TIdTCPServer;
@@ -20,7 +19,6 @@ type
     FScheme: string;
 
     class function SelectedProtocolLine(const Offered: string): string; static;
-    function NewTlsHandler(const CertFile: string; const KeyFile: string): TIdServerIOHandlerSSLOpenSSL;
     procedure Listen;
     procedure StartTls(Context: TIdContext);
     procedure HandleExecute(Context: TIdContext);
@@ -32,11 +30,12 @@ type
 
   public
     constructor Create;
-    constructor CreateSecure(const CertFile: string; const KeyFile: string); overload;
-    constructor CreateSecure(const TlsHandler: TIdServerIOHandlerSSLBase); overload;
+    constructor CreateSecure(const TlsHandler: TIdServerIOHandlerSSLBase);
     destructor Destroy; override;
 
     function Url: string;
+    /// The URL with another name for the loopback address the server listens on.
+    function UrlFor(const Host: string): string;
     /// Closes every connection; a client blocked on this server fails instead of waiting.
     procedure Stop; virtual;
   end;
@@ -93,16 +92,6 @@ begin
   Listen;
 end;
 
-constructor TWsTestServer.CreateSecure(const CertFile: string; const KeyFile: string);
-begin
-  inherited Create;
-  FScheme := SecureScheme;
-  FServer := TIdTCPServer.Create(nil);
-  FServer.IOHandler := NewTlsHandler(CertFile, KeyFile);
-  FServer.OnConnect := StartTls;
-  Listen;
-end;
-
 constructor TWsTestServer.CreateSecure(const TlsHandler: TIdServerIOHandlerSSLBase);
 begin
   inherited Create;
@@ -121,16 +110,6 @@ begin
   inherited;
 end;
 
-function TWsTestServer.NewTlsHandler(const CertFile: string; const KeyFile: string): TIdServerIOHandlerSSLOpenSSL;
-begin
-  Result := TIdServerIOHandlerSSLOpenSSL.Create(FServer);
-  const SslOptions = Result.SSLOptions;
-  SslOptions.Mode        := sslmServer;
-  SslOptions.SSLVersions := [sslvTLSv1_2];
-  SslOptions.CertFile    := CertFile;
-  SslOptions.KeyFile     := KeyFile;
-end;
-
 procedure TWsTestServer.Listen;
 begin
   const Binding = FServer.Bindings.Add;
@@ -143,7 +122,12 @@ end;
 
 function TWsTestServer.Url: string;
 begin
-  Result := Format(UrlFormat, [FScheme, LocalHost, FPort]);
+  Result := UrlFor(LocalHost);
+end;
+
+function TWsTestServer.UrlFor(const Host: string): string;
+begin
+  Result := Format(UrlFormat, [FScheme, Host, FPort]);
 end;
 
 procedure TWsTestServer.Stop;

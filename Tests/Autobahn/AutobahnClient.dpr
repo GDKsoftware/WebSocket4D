@@ -35,19 +35,14 @@ uses
   WebSocket4D.Tls.Factory in '..\..\Source\Tls\WebSocket4D.Tls.Factory.pas',
   WebSocket4D.Socket in '..\..\Source\Socket\WebSocket4D.Socket.pas',
   WebSocket4D.Platform in '..\..\Source\Platform\WebSocket4D.Platform.pas',
+  WebSocket4D.Tls.TaurusTLS.Loader in '..\..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Loader.pas',
+  WebSocket4D.Tls.TaurusTLS in '..\..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.pas',
+  WebSocket4D.Tls.TaurusTLS.Factory in '..\..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Factory.pas',
 {$IFDEF MSWINDOWS}
-  WebSocket4D.Tls.Indy.Access in '..\..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Access.pas',
-  WebSocket4D.Tls.Indy.Loader in '..\..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Loader.pas',
-  WebSocket4D.Tls.Indy.RootStore in '..\..\Source\Tls\Indy\WebSocket4D.Tls.Indy.RootStore.pas',
-  WebSocket4D.Tls.Indy in '..\..\Source\Tls\Indy\WebSocket4D.Tls.Indy.pas',
-  WebSocket4D.Tls.Indy.Factory in '..\..\Source\Tls\Indy\WebSocket4D.Tls.Indy.Factory.pas',
   WebSocket4D.Socket.Winsock in '..\..\Source\Socket\WebSocket4D.Socket.Winsock.pas',
   WebSocket4D.Platform.Windows in '..\..\Source\Platform\WebSocket4D.Platform.Windows.pas',
 {$ENDIF}
 {$IFDEF LINUX}
-  WebSocket4D.Tls.TaurusTLS.Loader in '..\..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Loader.pas',
-  WebSocket4D.Tls.TaurusTLS in '..\..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.pas',
-  WebSocket4D.Tls.TaurusTLS.Factory in '..\..\Source\Tls\TaurusTLS\WebSocket4D.Tls.TaurusTLS.Factory.pas',
   WebSocket4D.Socket.Linux in '..\..\Source\Socket\WebSocket4D.Socket.Linux.pas',
   WebSocket4D.Platform.Linux in '..\..\Source\Platform\WebSocket4D.Platform.Linux.pas',
 {$ENDIF}

@@ -17,7 +17,6 @@ type
     DefaultAcks    = 2;
     PollMs         = 250;
     MaxPrintLength = 300;
-    IndySwitch     = 'indy';
     ZstdSwitch     = 'zstd';
 
   private
@@ -26,7 +25,6 @@ type
     FCloseInfo: string;
 
     class function WantedAcks: Integer; static;
-    class function CreateClient: TWebSocketClient; static;
     class function GatewayUrl: string; static;
     procedure Connect;
     procedure PumpUntilAcks(const Wanted: Integer);
@@ -42,8 +40,6 @@ type
 implementation
 
 uses
-  WebSocket4D.Tls.Factory,
-  WebSocket4D.Tls.TaurusTLS.Factory,
   WebSocket4D.Defaults;
 
 const
@@ -73,18 +69,6 @@ begin
   Result := StrToIntDef(Argument, DefaultAcks);
 end;
 
-class function TDiscordHelloRunner.CreateClient: TWebSocketClient;
-begin
-  // -indy asks for the platform's default backend: Indy on Windows. Indy's backend exists
-  // on Windows only, so on Linux the default is TaurusTLS and the switch changes nothing.
-  const IsIndy = FindCmdLineSwitch(IndySwitch);
-  if IsIndy then
-    Exit(TWsDefaults.CreateClient);
-
-  const TaurusFactory: IWsTlsFactory = TWsTaurusTlsFactory.Create;
-  Result := TWsDefaults.CreateClient(TaurusFactory);
-end;
-
 class function TDiscordHelloRunner.GatewayUrl: string;
 begin
   const IsZstd = FindCmdLineSwitch(ZstdSwitch);
@@ -107,7 +91,7 @@ end;
 
 procedure TDiscordHelloRunner.Connect;
 begin
-  FClient := CreateClient;
+  FClient := TWsDefaults.CreateClient;
   FClient.OnClose :=
     procedure(const Code: Word; const Reason: string; const WasClean: Boolean)
     begin

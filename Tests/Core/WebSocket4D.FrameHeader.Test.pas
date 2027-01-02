@@ -38,9 +38,13 @@ const
   BinaryOpcode = 2;
   TextOpcode   = 1;
 
+type
+  // A named type: Delphi 11 does not accept an array type in an inline variable declaration.
+  THeaderBuffer = array[0..TWsFrameHeader.MaxHeaderLen - 1] of Byte;
+
 procedure TWsFrameHeaderTests.EncodeMasked_ThenDecode_RoundTripsLength(const PayloadLen: UInt64);
 begin
-  var Buffer: array[0..TWsFrameHeader.MaxHeaderLen - 1] of Byte;
+  var Buffer: THeaderBuffer;
   const MaskKey = Cardinal($A1B2C3D4);
 
   const Written = TWsFrameHeader.EncodeMasked(@Buffer[0], BinaryOpcode, True, True, PayloadLen, MaskKey);

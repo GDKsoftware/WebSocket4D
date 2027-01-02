@@ -14,8 +14,8 @@ uses
 type
   /// Releases wss:// connections on another thread than the one that connected. Closing the client
   /// frees the TLS session, and OpenSSL's SSL_shutdown then writes to a socket that is already shut
-  /// down, which raises SIGPIPE on a thread that does not block it. The server serves TLS through
-  /// TaurusTLS, so the test project lists this unit for Linux targets only.
+  /// down, which raises SIGPIPE on a thread that does not block it. SIGPIPE exists on Linux only,
+  /// so the test project lists this unit for Linux targets only.
   [TestFixture]
   TWsClientTlsDisconnectTests = class
   private const
@@ -56,7 +56,6 @@ implementation
 uses
   System.Classes,
   System.Diagnostics,
-  TaurusTLS,
   WebSocket4D.Defaults;
 
 const
@@ -72,10 +71,7 @@ procedure TWsClientTlsDisconnectTests.Setup;
 begin
   FCounter     := TWsSigPipeCounter.Create;
   FCertificate := TWsTaurusTestCertificate.Create;
-  const TlsHandler = TTaurusTLSServerIOHandler.Create(nil);
-  const ServerCertificate = TlsHandler.DefaultCert;
-  ServerCertificate.PublicKey  := FCertificate.CertFile;
-  ServerCertificate.PrivateKey := FCertificate.KeyFile;
+  const TlsHandler = FCertificate.CreateServerHandler;
   FServer := TWsTestServer.CreateSecure(TlsHandler);
 end;
 

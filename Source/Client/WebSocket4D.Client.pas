@@ -113,6 +113,7 @@ type
     procedure GuardSizes;
     procedure GuardTimeouts;
     procedure GuardZstdWindowLog;
+    procedure GuardCaFile;
     procedure GuardDispatchHandler;
     procedure GuardNotConnected;
     procedure SendGoingAway;
@@ -234,6 +235,7 @@ implementation
 
 uses
   System.Math,
+  System.IOUtils,
   WebSocket4D.Exceptions,
   WebSocket4D.Mask,
   WebSocket4D.FrameHeader,
@@ -251,6 +253,7 @@ const
   HandshakeTimeoutMessage    = 'Handshake did not complete within %d ms';
   InvalidTimeoutMessage      = 'HandshakeTimeout and SendTimeout must be greater than zero';
   InvalidWindowLogMessage    = 'MaxZstdWindowLog must be between %d and %d';
+  CaFileNotFoundMessage      = 'TlsOptions.CaFile "%s" does not exist';
   HandshakeClosedMessage     = 'Connection closed during handshake';
   OwnThreadMessage           = 'Disconnect cannot be called from the reader or dispatch thread';
   UnexpectedControlMessage   = 'Unexpected control opcode %d';
@@ -375,6 +378,7 @@ begin
   GuardSizes;
   GuardTimeouts;
   GuardZstdWindowLog;
+  GuardCaFile;
 end;
 
 procedure TWebSocketClient.GuardSizes;
@@ -397,6 +401,17 @@ begin
                      (FMaxZstdWindowLog <= TWsZstdWindowLog.Highest));
   if not IsInRange then
     raise EWebSocketError.CreateFmt(InvalidWindowLogMessage, [TWsZstdWindowLog.Lowest, TWsZstdWindowLog.Highest]);
+end;
+
+procedure TWebSocketClient.GuardCaFile;
+begin
+  const CaFile = FTlsOptions.CaFile;
+  if CaFile.Trim.IsEmpty then
+    Exit;
+
+  const IsFound = TFile.Exists(CaFile);
+  if not IsFound then
+    raise EWebSocketError.CreateFmt(CaFileNotFoundMessage, [CaFile]);
 end;
 
 procedure TWebSocketClient.GuardDispatchHandler;
@@ -538,11 +553,13 @@ end;
 
 function TWebSocketClient.TryOpenWithin(const Url: TWsUrl; const Deadline: TWsDeadline; const Watchdog: TWsWatchdog): Boolean;
 begin
+  Result := False;
   try
-    if not TryConnectTransport(Url, Deadline) then
-      Exit(False);
-
-    Result := TryPerformHandshake(Url, Deadline);
+    const IsConnected = TryConnectTransport(Url, Deadline);
+    if IsConnected then
+    begin
+      Result := TryPerformHandshake(Url, Deadline);
+    end;
   except
     on E: Exception do
     begin

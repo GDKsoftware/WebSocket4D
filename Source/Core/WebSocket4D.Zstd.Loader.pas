@@ -85,7 +85,9 @@ uses
 
 const
   DescriptionFormat      = '%s (zstd 1.4.0 or later)';
-  HintFormat             = 'On Windows, put the official facebook/zstd libzstd.dll, built for the same bitness as the exe, next to the exe; on Linux, install the zstd library package of your distribution (libzstd1 on Debian and Ubuntu). Or set the folder that holds %s with TWsZstdLoader.LibraryFolder (now: %s)';
+  // Two literals: Delphi 11 accepts at most 255 characters in one.
+  HintFormat             = 'On Windows, put the official facebook/zstd libzstd.dll, built for the same bitness as the exe, next to the exe; on Linux, install the zstd library package of your distribution (libzstd1 on Debian and Ubuntu). ' +
+                           'Or set the folder that holds %s with TWsZstdLoader.LibraryFolder (now: %s)';
   NotLoadedMessage       = 'libzstd is not loaded; TWsZstdLoader.Ensure must run first';
   DefaultFolder          = 'not set';
   NotLoadedFormat        = 'it cannot be loaded from "%s" (%s)';

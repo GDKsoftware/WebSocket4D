@@ -14,7 +14,7 @@ The diagrams use Mermaid, which GitHub renders, in the GDK colours: navy boxes, 
 ## Types
 
 The folders in `Source/` are layers: `Core` uses only the RTL, `Socket` and `Tls` use Core, the
-TLS backends use Core and Tls, and `Client` may use all of them.
+TLS backend uses Core and Tls, and `Client` may use all of them.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#002151", "primaryTextColor": "#ffffff", "primaryBorderColor": "#65BA13", "lineColor": "#65BA13", "secondaryColor": "#1A4A86", "tertiaryColor": "#E3EBF5", "classText": "#ffffff", "textColor": "#708096"}}}%%
@@ -72,8 +72,6 @@ classDiagram
     +Read(Buffer, Count) TWsTlsIo
     +Write(Buffer, Count) TWsTlsIo
   }
-  class TWsIndyTlsFactory
-  class TWsIndyTlsSession
   class TWsTaurusTlsFactory
   class TWsTaurusTlsSession
 
@@ -128,17 +126,14 @@ classDiagram
   TWsFrameReader *-- TWsZstdInflater : compress=zstd-stream
   TWsZstdInflater ..> TWsZstdLoader : libzstd
   TWebSocketClient ..> TWsZstdLoader : Ensure before connecting
-  TWsIndyTlsFactory ..|> IWsTlsFactory
   TWsTaurusTlsFactory ..|> IWsTlsFactory
-  TWsIndyTlsSession ..|> IWsTlsSession
   TWsTaurusTlsSession ..|> IWsTlsSession
 ```
 
 `TWebSocketClient.Create(TlsFactory, Platform)` takes both the TLS backend and the platform, so
 no unit of the library chooses either by itself. `TWsDefaults` (`Source/WebSocket4D.Defaults.pas`)
-is the one place that does, with a conditional `uses` clause: Indy and `TWsWindowsPlatform` on
-Windows, TaurusTLS and `TWsLinuxPlatform` on Linux. `TWsTaurusTlsFactory` is compiled into a
-Windows program only when the program uses it.
+is the one place that does: it creates `TWsTaurusTlsFactory` on every platform and, with a
+conditional `uses` clause, `TWsWindowsPlatform` on Windows and `TWsLinuxPlatform` on Linux.
 
 The transport asks the platform to wrap each connection once Indy has opened it, and from then on
 makes every operating system call through `IWsSocket`. The calls return the system result instead
@@ -177,7 +172,7 @@ sequenceDiagram
   App->>Client: Connect('wss://...')
   Note over Client: zstd-stream only: TWsZstdLoader.Ensure checks libzstd
   Client->>Factory: CreateSession(TlsOptions)
-  Note over Factory: loader Ensure: DLLs and functions present
+  Note over Factory: TWsTaurusLoader.Ensure: OpenSSL loaded
   Factory-->>Client: fresh session
   Note over Client: HandshakeTimeout starts; a watchdog calls Transport.Shutdown when it passes
   Client->>Transport: Connect(Host, Port, Timeout, Session)
@@ -197,11 +192,14 @@ sequenceDiagram
 For `ws://`, the TLS factory is not asked and the transport gets no session: reads and writes go
 straight to `IWsSocket.Receive` and `IWsSocket.Send`.
 
-Each backend has one loader (`TWsIndyLoader`, `TWsTaurusLoader`) that the factory calls before it
-creates a session. The loader is the only place that raises `EWebSocketTlsLibraryError`: missing
-DLLs, an unsupported version and missing functions all fail there, before any network I/O. The
-session, the root store and the reader thread can therefore assume that every OpenSSL function
-they call exists. `TWsZstdLoader` does the same for libzstd (`libzstd.dll` on Windows,
+The TaurusTLS factory calls `TWsTaurusLoader.Ensure` before it creates a session. The loader is
+the only place that raises `EWebSocketTlsLibraryError`: it asks TaurusTLS's process-wide loader
+for OpenSSL, and libraries that are missing or that TaurusTLS cannot use fail there, before any
+network I/O. After a failed load it clears TaurusTLS's failed state, so the next `Connect`
+searches again. The session and the reader thread can therefore assume that OpenSSL is loaded.
+The session turns `TlsOptions` into TaurusTLS settings: with `VerifyPeer` on, the host check and
+either the system's root certificates or, when `CaFile` is set, that file alone.
+`TWsZstdLoader` is the same kind of gate for libzstd (`libzstd.dll` on Windows,
 `libzstd.so.1` on Linux) and raises
 `EWebSocketCompressionLibraryError`; `Connect` calls it before it connects when zstd-stream is
 used.
